@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>TrendDesk Demo</title>
+<title>Solaris Demo</title>
 <style>
   /* Minimalism & Swiss Style. Light and dark are both first-class.
      Text pairs are chosen for WCAG AAA (7:1) body contrast; #808080 is used for rules and graphics only. */
@@ -241,6 +241,7 @@
   .cost-month .mono { font-size: 24px; font-weight: 700; }
   .cost-btns { margin-top: 24px; }
   .cost-note { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; max-width: 72ch; }
+  .cost-assume { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; }
   .cost-inline { margin: 16px 0 0; color: var(--ink-2); font-size: 14px; }
   .cost-inline .mono { color: var(--ink); font-weight: 600; }
 
@@ -258,6 +259,31 @@
   .rs { display: block; color: var(--ink-2); font: 12px/1.4 var(--sans); margin-top: 2px; }
   .wnote { margin: 0 0 16px; color: var(--flag); font-size: 14px; }
   .wnote[hidden] { display: none; }
+
+  /* Guide, scenario picker, item snippets (Example 1) */
+  .guide { border-top: 1px solid var(--line); padding-top: 16px; margin: 0 0 24px; }
+  .gflags { list-style: none; margin: 8px 0 0; padding: 0; }
+  .gflags li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; border-top: 1px solid var(--line); min-height: 44px; }
+  .gk { font: 600 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--flag); min-width: 72px; }
+  .gk.ok { color: var(--ink-2); }
+  .gflags .gt { flex: 1 1 280px; }
+  .btn.sm { min-height: 36px; padding: 2px 12px; font-size: 13px; }
+  .gfoot { margin: 8px 0 0; font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+  .gset { margin-top: 8px; }
+  .gset summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; font-size: 14px; color: var(--accent); }
+  .gset .gin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+  .scen { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+  .scen legend { padding: 0; margin-bottom: 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; }
+  .scen label, .chk { display: grid; grid-template-columns: 24px 1fr; gap: 0 8px; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .chk { border-bottom: 1px solid var(--line); }
+  .scen input, .chk input { margin: 5px 0 0; width: 16px; height: 16px; accent-color: var(--ink); }
+  .scen .sn, .chk .sn { font-weight: 600; }
+  .scen .sd, .chk .sd { grid-column: 2; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+  .scen label:has(input:checked) .sn { color: var(--accent); }
+  .samp { display: inline-block; font: 600 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--rule); padding: 0 6px; color: var(--ink-2); white-space: nowrap; vertical-align: 1px; }
+  .snip { display: block; margin-top: 2px; font-family: var(--sans); }
+  .btn.more { margin-top: 16px; }
+  .fld.hl { margin-top: 16px; max-width: 260px; }
 
   /* Sources drawer: overlay 200, modal 300 */
   .backdrop { position: fixed; left: 0; right: 0; bottom: 0; top: var(--banner-h); background: rgba(0, 0, 0, .4); z-index: 200; }
@@ -300,6 +326,7 @@
     .hero, .examples { grid-template-columns: 1fr; }
     .examples h2 { padding-top: 0; }
     .weights { grid-template-columns: 1fr; }
+    .gset .gin { grid-template-columns: 1fr; }
     .ask .row { flex-direction: column; }
     .chart-card { padding: 16px; }
     .chartwrap { overflow-x: auto; }
@@ -319,10 +346,11 @@
 
 <header class="top">
   <div class="wrap">
-    <p class="brand" id="toolName">TrendDesk</p>
+    <p class="brand" id="toolName">Solaris</p>
     <div class="chips" aria-label="Status">
       <span class="chip">Internal</span>
-      <span class="chip">Illustrative data</span>
+      <span class="chip">Fictional product</span>
+      <span class="chip">Sample data</span>
     </div>
   </div>
 </header>
@@ -330,9 +358,9 @@
 <main class="wrap">
   <section class="hero" aria-labelledby="heroH">
     <div>
-      <p class="tag12 rise" style="--i:0">Social trend analytics</p>
+      <p class="tag12 rise" style="--i:0">Solaris · fictional product</p>
       <h1 class="hero-h rise" style="--i:1" id="heroH">Ask a question about social trends.</h1>
-      <p class="lede rise" style="--i:2">You get one finding, the charts behind it, and the sources and confidence for every number. All data here is sample data.</p>
+      <p class="lede rise" style="--i:2">Solaris is light for obscure data. It reads what the market is saying about a client, scores it, and shows whether the trend is moving the right way, with the source behind every point. All data here is sample data.</p>
       <form class="ask rise" style="--i:3" id="askForm" role="search" autocomplete="off">
         <label for="q">Your question</label>
         <div class="row">
@@ -381,6 +409,8 @@
           <tbody id="cRows"></tbody>
         </table>
         <div class="cost-month"><span id="cMonthLabel">Monthly total</span><span class="mono" id="cMonth">$946.67</span></div>
+        <div class="cost-month"><span>Capacity within the monthly budget</span><span class="mono" id="cCap">42 analyses</span></div>
+        <p class="cost-assume">Capacity assumption: monthly budget divided by cost per analysis, rounded down. The budget is a placeholder, not a real figure.</p>
       </div>
       <p class="cost-note">Every input is a placeholder assumption, not a real price. Edit any of them and the estimate updates straight away. It is shown before you run an analysis and does not change the sample data.</p>
     </div>
@@ -388,7 +418,8 @@
   </section>
 
   <p class="fine">All platforms, topics, sources and figures in this prototype are fictional placeholders (Platform A, Topic X, and so on). Nothing here describes a real company, product or market.</p>
-  <p class="fine">Internal prototype. Fictional data. No personal data is collected.</p>
+  <p class="fine">Internal prototype. Solaris is a fictional product name used for this demo (it is also the name of an existing operating system), and Northfield Outdoor Co. is a fictional client. No personal data is collected.</p>
+  <p class="fine"><strong>Early warning, not a forecast.</strong></p>
 </main>
 
 <div class="backdrop" id="backdrop" hidden></div>
@@ -404,7 +435,7 @@
 (function () {
   'use strict';
 
-  var TOOL_NAME = 'TrendDesk';           // placeholder name: change here
+  var TOOL_NAME = 'Solaris';             // fictional product name for the demo
   document.getElementById('toolName').textContent = TOOL_NAME;
   document.title = TOOL_NAME + ' Demo';
 
@@ -417,24 +448,59 @@
   var months = []; for (var m = 1; m <= 12; m++) months.push('M' + m);
   var weeks = []; for (var w = 1; w <= 8; w++) weeks.push('W' + w);
 
-  /* ---------- Fictional sentiment items for Example 1 (generated once, deterministic) ---------- */
+  /* ---------- Fictional sentiment items for Example 1 (generated once per scenario, deterministic) ---------- */
+  var BRAND = 'Northfield Outdoor Co.';   // the fictional client in Example 1
+  var NW = 9;                      // weeks in the sample window (about 60 days)
+  var WEEKSN = []; for (var wk = 1; wk <= NW; wk++) WEEKSN.push('W' + wk);
+
+  // Strategist settings. Flags and thresholds are rules, not AI. Nothing here is set or changed by a model.
+  var CFG = { downweight: false, dupFactor: 0.5, lowShare: 0.4, alert: 0, speed: 12, halfLife: 2 };
+  // Credibility is a static tier table per source, set by the strategist (a config, not a model output).
+  var CRED_TIERS = { A: 0.90, B: 0.70, C: 0.50, D: 0.30 };
+
   var SOURCES = [
-    { id: 'S1', name: 'News Outlet 1',   kind: 'News',       cred: 0.90, p: 0.14, profile: 'news' },
-    { id: 'S2', name: 'News Outlet 2',   kind: 'News',       cred: 0.80, p: 0.12, profile: 'news' },
-    { id: 'S3', name: 'Newsletter 1',    kind: 'Newsletter', cred: 0.70, p: 0.08, profile: 'news' },
-    { id: 'S4', name: 'Review Site 1',   kind: 'Reviews',    cred: 0.60, p: 0.08, profile: 'mid' },
-    { id: 'S5', name: 'Blog 1',          kind: 'Blog',       cred: 0.50, p: 0.10, profile: 'mid' },
-    { id: 'S6', name: 'Platform A feed', kind: 'Social',     cred: 0.45, p: 0.18, profile: 'feedA' },
-    { id: 'S7', name: 'Platform B feed', kind: 'Social',     cred: 0.30, p: 0.18, profile: 'hype' },
-    { id: 'S8', name: 'Forum 1',         kind: 'Forum',      cred: 0.35, p: 0.12, profile: 'hype' }
+    { id: 'S1', name: 'News Outlet 1',   kind: 'News',       tier: 'A', p: 0.14, profile: 'news' },
+    { id: 'S2', name: 'News Outlet 2',   kind: 'News',       tier: 'A', p: 0.11, profile: 'news' },
+    { id: 'S3', name: 'Newsletter 1',    kind: 'Newsletter', tier: 'B', p: 0.08, profile: 'news' },
+    { id: 'S4', name: 'Review Site 1',   kind: 'Reviews',    tier: 'B', p: 0.09, profile: 'mid' },
+    { id: 'S5', name: 'Blog 1',          kind: 'Blog',       tier: 'C', p: 0.10, profile: 'mid' },
+    { id: 'S6', name: 'Platform A feed', kind: 'Social',     tier: 'C', p: 0.21, profile: 'feedA' },
+    { id: 'S7', name: 'Platform B feed', kind: 'Social',     tier: 'D', p: 0.16, profile: 'hype' },
+    { id: 'S8', name: 'Forum 1',         kind: 'Forum',      tier: 'D', p: 0.12, profile: 'hype' }
   ];
-  var ITEM_THEMES = ['customer service', 'Product Y quality', 'pricing', 'brand refresh rumour', 'delivery times', 'Product Z launch'];
-  // Trusted outlets drift up slowly; low-credibility, high-engagement feeds are hypey, so the weights visibly matter.
-  var PROFILES = {
-    news:  { base: function (t) { return 8 + 0.5 * t; },   noise: 10, eng: [0.20, 0.30], conf: [0.70, 0.28] },
-    mid:   { base: function (t) { return 2 + 1.5 * t; },     noise: 16, eng: [0.25, 0.40], conf: [0.55, 0.40] },
-    feedA: { base: function (t) { return -5 + 3 * t; },    noise: 20, eng: [0.30, 0.50], conf: [0.45, 0.50] },
-    hype:  { base: function (t) { return -20 + 7 * t; },    noise: 22, eng: [0.40, 0.60], conf: [0.35, 0.50] }
+  SOURCES.forEach(function (sc) { sc.cred = CRED_TIERS[sc.tier]; });
+  var ENG_SCALE = { News: 400, Newsletter: 250, Reviews: 120, Blog: 90, Social: 2500, Forum: 600 };
+  var ITEM_THEMES = ['customer service', 'jacket quality', 'pricing', 'rebrand teaser', 'delivery times', 'store experience'];
+  var PROFILES = {   // noise and score-confidence ranges per kind of source
+    news:  { noise: 10, conf: [0.70, 0.28] },
+    mid:   { noise: 16, conf: [0.55, 0.40] },
+    feedA: { noise: 20, conf: [0.45, 0.50] },
+    hype:  { noise: 22, conf: [0.35, 0.50] }
+  };
+  function bump(t, c, w, a) { return a * Math.exp(-Math.pow(t - c, 2) / (2 * w * w)); }
+  // Three sample scenarios. Each one only changes the average sentiment per source type, week by week.
+  var SCENARIOS = [
+    { id: 'dip', name: 'Dip and recovery', seed: 4217,
+      blurb: 'Late deliveries hit trusted outlets in Weeks 4 to 6, then sentiment recovers. Hype-heavy feeds hide the dip.',
+      base: { news: function (t) { return 12 + 0.4 * t + bump(t, 5, 1.0, -50); }, mid: function (t) { return 6 + t + bump(t, 5.4, 1.2, -40); },
+              feedA: function (t) { return 2.5 * t + bump(t, 5.6, 1.2, -44); }, hype: function (t) { return 36 + 3 * t; } } },
+    { id: 'steady', name: 'Steady climb', seed: 9031,
+      blurb: 'Sentiment rises gently across every source. The weights barely change the story.',
+      base: { news: function (t) { return 8 + 0.8 * t; }, mid: function (t) { return 4 + 1.4 * t; }, feedA: function (t) { return -3 + 2.6 * t; }, hype: function (t) { return -10 + 5 * t; } } },
+    { id: 'hype', name: 'Hype outruns trust', seed: 2718,
+      blurb: 'Low-credibility feeds soar while trusted outlets slip. The answer depends on your weights.',
+      base: { news: function (t) { return 12 - 2 * t; }, mid: function (t) { return 5 - t; }, feedA: function (t) { return 1.5 * t; }, hype: function (t) { return 8 + 9 * t; } } }
+  ];
+  // Short sample snippets with the evidence quote. {b} = client, {t} = theme.
+  var SNIP = {
+    pos: [['{b} got {t} right this month, and people are noticing.', 'got {t} right this month'], ['Readers praise {b} for {t}. A clear step up.', 'A clear step up'],
+          ['Switched to {b} and the {t} has been excellent so far.', 'the {t} has been excellent'], ['Good news for {b}: feedback on {t} is warm.', 'feedback on {t} is warm']],
+    neg: [['{b} has a {t} problem and customers are annoyed.', 'customers are annoyed'], ['Third complaint this week about {t} at {b}. Not good enough.', 'Not good enough'],
+          ['Disappointed with {b}. The {t} fell short of what was promised.', 'fell short of what was promised'], ['{b} under fire over {t}.', 'under fire over {t}']],
+    mix: [['{b} on {t}: some things are better, some are not.', 'some things are better, some are not'], ['Mixed feelings on {t} from {b} so far.', 'Mixed feelings on {t}'],
+          ['Hard to say yet whether the {t} at {b} is an improvement.', 'Hard to say yet']],
+    sarc: [['Great, another {t} update from {b}. Absolutely thrilled.', 'Absolutely thrilled'], ['Oh sure, the {t} at {b} is just perfect. Love waiting.', 'Love waiting']],
+    off: [['Northfield road reopens after flooding, drivers urged to take care.', 'road reopens after flooding'], ['Northfield council debates new parking rules.', 'council debates new parking rules']]
   };
   function rng(seed) {
     return function () {
@@ -444,33 +510,70 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
-  function buildItems() {
-    var r = rng(4217), items = [], k = 0;
-    for (var t = 1; t <= 12; t++) {
-      var cnt = 3 + Math.floor(r() * 3);
+  function fillSnip(pair, theme) {
+    function f(x) { return x.replace(/\{b\}/g, BRAND).replace(/\{t\}/g, theme); }
+    return [f(pair[0]), f(pair[1])];
+  }
+  function reasonsFor(it) {
+    var rs = [];
+    if (it.src.cred < 0.4) rs.push('Low-credibility source (Tier ' + it.src.tier + ', ' + it.src.cred.toFixed(2) + ', below 0.40)');
+    if (it.conf < 0.6) rs.push('Sample score confidence ' + Math.round(it.conf * 100) + '% (below 60%)');
+    if (it.flags.indexOf('possible_sarcasm') >= 0) rs.push('Possible sarcasm: the words may mean the opposite');
+    if (it.flags.indexOf('off_topic') >= 0) rs.push('Off topic: matches a place name, not the client');
+    if (it.dupOf) rs.push('Duplicate of ' + it.dupOf);
+    return rs;
+  }
+  // Engagement is normalised per source: score = count / (2 x the source's median count), capped at 1,
+  // so one huge post cannot dominate the weights.
+  function normalizeEngagement(items) {
+    var by = {};
+    items.forEach(function (it) { (by[it.src.id] = by[it.src.id] || []).push(it.engagement); });
+    var cap = {};
+    Object.keys(by).forEach(function (k) { var a = by[k].slice().sort(function (x, y) { return x - y; }); cap[k] = 2 * a[Math.floor(a.length / 2)]; });
+    items.forEach(function (it) { it.eng = Math.round(Math.min(1, it.engagement / cap[it.src.id]) * 100) / 100; });
+  }
+  function buildItems(scn) {
+    var r = rng(scn.seed), items = [], k = 0;
+    function add(o) {
+      k++; o.id = 'I' + (k < 10 ? '00' : k < 100 ? '0' : '') + k; o.sample = true; o.flags = o.flags || [];
+      items.push(o); return o;
+    }
+    function clamp(v) { return Math.max(-100, Math.min(100, Math.round(v))); }
+    for (var t = 1; t <= NW; t++) {
+      var cnt = 15 + Math.floor(r() * 5);
       for (var j = 0; j < cnt; j++) {
         var roll = r(), acc = 0, src = SOURCES[SOURCES.length - 1];
         for (var si = 0; si < SOURCES.length; si++) { acc += SOURCES[si].p; if (roll < acc) { src = SOURCES[si]; break; } }
         var pr = PROFILES[src.profile];
-        var sent = Math.max(-100, Math.min(100, Math.round(pr.base(t) + (r() * 2 - 1) * pr.noise)));
-        var eng = Math.round((pr.eng[0] + r() * pr.eng[1]) * 100) / 100;
+        var sent = clamp(scn.base[src.profile](t) + (r() * 2 - 1) * pr.noise);
         var conf = Math.round((pr.conf[0] + r() * pr.conf[1]) * 100) / 100;
         var theme = ITEM_THEMES[Math.floor(r() * ITEM_THEMES.length)];
-        var reason = [];
-        if (src.cred < 0.4) reason.push('Source credibility ' + src.cred.toFixed(2) + ' (below 0.40)');
-        if (conf < 0.6) reason.push('Classifier certainty ' + Math.round(conf * 100) + '% (below 60%)');
-        k++;
-        items.push({
-          id: 'I' + (k < 10 ? '0' : '') + k, week: t, src: src, sent: sent, eng: eng, conf: conf,
-          title: 'Client X ' + theme + ' (' + (sent > 20 ? 'positive' : sent < -20 ? 'negative' : 'mixed') + ')',
-          lowConf: reason.length > 0, reason: reason.join('; ')
-        });
+        if (scn.id === 'dip' && t >= 4 && t <= 6 && src.profile !== 'hype' && r() < 0.8) theme = 'delivery times';
+        var engagement = Math.round(ENG_SCALE[src.kind] * (0.15 + 1.5 * r()));
+        var flags = [], pair, title = BRAND + ': ' + theme, roll2 = r();
+        if (src.profile !== 'news' && roll2 < 0.05) {
+          pair = fillSnip(SNIP.sarc[Math.floor(r() * SNIP.sarc.length)], theme); sent = 15 + Math.round(r() * 10); conf = Math.round((0.3 + r() * 0.15) * 100) / 100; flags.push('possible_sarcasm');
+        } else if (src.profile !== 'news' && roll2 < 0.09) {
+          pair = fillSnip(SNIP.off[Math.floor(r() * SNIP.off.length)], theme); sent = -(30 + Math.round(r() * 20)); conf = Math.round((0.45 + r() * 0.2) * 100) / 100; flags.push('off_topic'); title = 'Local news mentioning “Northfield”';
+        } else {
+          var tone = sent > 20 ? 'pos' : sent < -20 ? 'neg' : 'mix';
+          pair = fillSnip(SNIP[tone][Math.floor(r() * SNIP[tone].length)], theme);
+        }
+        var it = add({ week: t, src: src, sent: sent, conf: conf, engagement: engagement, title: title, snippet: pair[0], evidence: pair[1], flags: flags });
+        if (src.profile === 'news' && !flags.length && r() < 0.14) {   // syndicated copy of the same story
+          add({ week: t, src: SOURCES[2], sent: sent, conf: conf, engagement: Math.round(ENG_SCALE.Newsletter * (0.15 + 1.5 * r())), title: title, snippet: pair[0], evidence: pair[1], flags: ['duplicate'], dupOf: it.id });
+        }
+      }
+      if (t === 7) {   // one very high-engagement post from a low-credibility feed
+        add({ week: 7, src: SOURCES[6], sent: 70, conf: 0.55, engagement: 52000, title: BRAND + ': rebrand teaser', snippet: BRAND + ' rebrand teaser takes over timelines. Everyone is talking about it.', evidence: 'Everyone is talking about it', flags: [] });
       }
     }
+    normalizeEngagement(items);
+    items.forEach(function (it) { var rs = reasonsFor(it); it.lowConf = rs.length > 0; it.reason = rs.join('; '); });
     return items;
   }
-  var ITEMS = buildItems();
-  var WEEKS12 = []; for (var wk = 1; wk <= 12; wk++) WEEKS12.push('W' + wk);
+  var SCEN = SCENARIOS[0];
+  var ITEMS = buildItems(SCEN);
 
   function round1(v) { return Math.round(v * 10) / 10; }
   function sgn(v, d) {
@@ -485,13 +588,15 @@
     var sum = wts.cred + wts.rec + wts.eng, eq = sum === 0;
     var sh = eq ? { c: 0, r: 0, e: 0 } : { c: wts.cred / sum, r: wts.rec / sum, e: wts.eng / sum };
     var pts = [];
-    for (var t = 1; t <= 12; t++) {
+    for (var t = 1; t <= NW; t++) {
       var rows = [], sw = 0;
       items.forEach(function (it) {
         if (it.week > t || it.week < t - 3) return;
-        var rec = 1 - (t - it.week) / 4;
+        var rec = Math.pow(0.5, (t - it.week) / CFG.halfLife);   // exponential decay: the weight halves every half-life
         var w = eq ? 1 : sh.c * it.src.cred + sh.r * rec + sh.e * it.eng;
-        rows.push({ it: it, w: w, rec: rec }); sw += w;
+        var cut = CFG.downweight && (it.dupOf || it.flags.indexOf('off_topic') >= 0);
+        if (cut) w *= CFG.dupFactor;
+        rows.push({ it: it, w: w, rec: rec, cut: !!cut }); sw += w;
       });
       var wv = 0, low = 0, sm = 0, lowCount = 0;
       rows.forEach(function (r) {
@@ -499,9 +604,32 @@
         wv += r.contrib; sm += r.it.sent;
         if (r.it.lowConf) { low += r.share; lowCount++; }
       });
-      pts.push({ week: t, n: rows.length, weighted: wv, unweighted: sm / rows.length, lowShare: low, lowCount: lowCount, flagged: rows.length < 6 || low >= 0.3, rows: rows });
+      pts.push({ week: t, n: rows.length, weighted: wv, unweighted: sm / rows.length, lowShare: low, lowCount: lowCount, flagged: rows.length < 6 || low >= CFG.lowShare, rows: rows });
     }
     return { points: pts, eq: eq, shares: sh };
+  }
+
+  // Guide: three rules on the weighted line. Rule-based, not AI, and not a forecast.
+  function computeGuide(tr) {
+    var p = tr.points, out = [], a = CFG.alert, level = [], i;
+    for (i = 1; i < p.length; i++) {
+      if (p[i - 1].weighted >= a && p[i].weighted < a) level.push({ kind: 'Level', week: p[i].week, text: 'Crossed below the alert line (' + sgn(a, 0) + ') in Week ' + p[i].week + '.' });
+      if (p[i - 1].weighted < a && p[i].weighted >= a) level.push({ kind: 'Level', week: p[i].week, text: 'Moved back above the alert line (' + sgn(a, 0) + ') in Week ' + p[i].week + '.' });
+    }
+    level.slice(-2).forEach(function (f) { out.push(f); });
+    var down = null, up = null;
+    for (i = 2; i < p.length; i++) {
+      var d = p[i].weighted - p[i - 2].weighted;
+      if (Math.abs(d) < CFG.speed) continue;
+      var f = { kind: 'Speed', week: p[i].week, d: d, text: 'Moved ' + sgn(d, 0) + ' points in two weeks (Weeks ' + p[i - 2].week + ' to ' + p[i].week + ').' };
+      if (d < 0 && (!down || d < down.d)) down = f;
+      if (d > 0 && (!up || d > up.d)) up = f;
+    }
+    [down, up].filter(Boolean).sort(function (x, y) { return x.week - y.week; }).forEach(function (f) { out.push(f); });
+    var last = p[p.length - 1];
+    if (last.lowShare >= CFG.lowShare) out.push({ kind: 'Evidence', week: last.week, text: Math.round(last.lowShare * 100) + '% of the latest week’s weight comes from low-confidence items.' });
+    if (!out.length) out.push({ kind: 'None', text: 'No flags. All three rules are quiet at the current thresholds.' });
+    return out;
   }
 
   var QUERIES = [
@@ -514,26 +642,26 @@
       charts: [
         {
           id: 'weighted-sentiment-trend', type: 'line',
-          title: 'Market sentiment about Client X: weighted trend',
+          title: 'Market sentiment about ' + BRAND + ': weighted trend',
           subtitle: 'Net sentiment, −100 to +100, 4-week window. ? marks a low-confidence point',
           catLabel: 'Week', catAxis: 'Week of sample period', unit: 'score',
           fmt: function (v) { return sgn(v, 1); }, axisFmt: function (v) { return sgn(v, 0); },
-          categories: WEEKS12,
+          categories: WEEKSN,
           series: [
             { name: 'Weighted', color: C.A, dash: DASH.A, values: [] },
             { name: 'Unweighted', color: C.B, dash: DASH.B, values: [] }
           ],
-          source: 'Source: Demo sample data (fictional). ' + ITEMS.length + ' fictional items from 8 fictional sources, Weeks 1–12.',
+          source: '',
           confidence: {
             level: 2, label: 'Medium',
             summary: 'The direction is visible, but the level depends on how you weight sources. Some items are flagged as low confidence.',
-            factors: ['Items from sources rated below 0.40 credibility are flagged', 'Items where the sentiment classifier was under 60% certain are flagged', 'Early weeks have fewer than 6 items, so those points are thin']
+            factors: ['Items from sources rated below 0.40 credibility are flagged', 'Items with a sample score confidence under 60% are flagged', 'Possible sarcasm, duplicate and off-topic items are flagged and stay in the data', 'Scores are pre-computed sample scores. No AI model runs in this demo']
           },
           sources: SOURCES.map(function (s) {
-            return { name: s.name, kind: s.kind + ' · credibility ' + s.cred.toFixed(2), detail: 'Fictional source. ' + (s.cred < 0.4 ? 'Below the 0.40 credibility line, so every item from it is flagged low confidence.' : 'Items are flagged only if the classifier was under 60% certain.') };
+            return { name: s.name, kind: s.kind + ' · Tier ' + s.tier + ' (credibility ' + s.cred.toFixed(2) + ')', detail: 'Fictional source. ' + (s.cred < 0.4 ? 'Below the 0.40 credibility line, so every item from it is flagged low confidence.' : 'Items are flagged only for low score confidence, possible sarcasm, duplicates or off-topic matches.') };
           }),
-          method: 'Each point averages the sentiment of items from the trailing 4 weeks. Every item gets a weight from the three sliders, and its contribution is its share of the total weight times its sentiment. Contributions add up to the point value.',
-          caveat: 'Item sentiment, credibility and engagement are invented. A ? point has fewer than 6 items, or 30% or more of its weight comes from low-confidence items.'
+          method: 'Each point averages the sentiment of items from the trailing 4 weeks. Every item gets a weight from the three sliders: credibility is a tier table the strategist sets (A 0.90, B 0.70, C 0.50, D 0.30), recency halves every half-life (set below), and engagement is normalised per source so one huge post cannot dominate. Its contribution is its share of the total weight times its sentiment, and contributions add up to the point value. Sentiment and confidence are pre-computed sample scores, so moving a slider only reruns the weighting.',
+          caveat: 'Item text, sentiment, credibility and engagement are invented. A ? point has fewer than 6 items, or too much of its weight comes from low-confidence items (the share is set in the Guide).'
         },
         {
           id: 'weight-share-by-source', type: 'hbar',
@@ -550,7 +678,7 @@
             factors: ['Shares are exact for the fictional items', 'Changes when you move the weight sliders or select another week', '? marks sources rated below 0.40 credibility']
           },
           sources: SOURCES.map(function (s) {
-            return { name: s.name, kind: s.kind + ' · credibility ' + s.cred.toFixed(2), detail: 'Fictional source used in the trend chart.' };
+            return { name: s.name, kind: s.kind + ' · Tier ' + s.tier + ' (credibility ' + s.cred.toFixed(2) + ')', detail: 'Fictional source used in the trend chart.' };
           }),
           method: 'Share = sum of item weights for the source divided by the total weight in the selected 4-week window.',
           caveat: 'One source with a large share means the trend leans on it. Check its credibility before trusting the number.'
@@ -700,7 +828,7 @@
     'weekly-rate':         { finding: 'Format 1 is widening its lead over Format 2', range: 'Weeks 1–8', flags: [{ s: 0, i: 7 }] },
     'cost-index':          { finding: 'Format 1 is also the cheapest way to earn engagement', range: 'Weeks 1–8', flags: [] },
     // Example 1 is live: findings and flags are rewritten whenever the weights or the selected week change.
-    'weighted-sentiment-trend': { finding: 'Sentiment about Client X', range: 'Weeks 1–12', flags: [] },
+    'weighted-sentiment-trend': { finding: 'Sentiment about ' + BRAND, range: 'Weeks 1–' + NW, flags: [] },
     'weight-share-by-source':   { finding: 'Which sources carry the number', range: 'Selected week', flags: [] }
   };
 
@@ -713,11 +841,18 @@
     'Campaign Log K1':       { cred: 66, rec: 85, eng: 74, sent: 0.18 },
     'Cost Model M1':         { cred: 30, rec: 50, eng: 20, sent: -0.12 }
   };
-  SOURCES.forEach(function (sc) {
-    var its = ITEMS.filter(function (it) { return it.src === sc; });
-    function avg(f) { return its.length ? its.reduce(function (a, it) { return a + f(it); }, 0) / its.length : 0; }
-    SRC[sc.name] = { cred: Math.round(sc.cred * 100), rec: Math.round(avg(function (it) { return it.week / 12; }) * 100), eng: Math.round(avg(function (it) { return it.eng; }) * 100), sent: avg(function (it) { return it.sent; }) / 100 };
-  });
+  function refreshSRC() {
+    SOURCES.forEach(function (sc) {
+      var its = ITEMS.filter(function (it) { return it.src === sc; });
+      function avg(f) { return its.length ? its.reduce(function (a, it) { return a + f(it); }, 0) / its.length : 0; }
+      SRC[sc.name] = { cred: Math.round(sc.cred * 100), rec: Math.round(avg(function (it) { return it.week / NW; }) * 100), eng: Math.round(avg(function (it) { return it.eng; }) * 100), sent: avg(function (it) { return it.sent; }) / 100 };
+    });
+  }
+  refreshSRC();
+  function loadScenario(id) {
+    SCEN = SCENARIOS.filter(function (x) { return x.id === id; })[0] || SCENARIOS[0];
+    ITEMS = buildItems(SCEN); refreshSRC();
+  }
   var WT = { cred: 50, rec: 30, eng: 20 };
   var refreshers = [];
 
@@ -1079,6 +1214,7 @@
     head.appendChild(hl);
     if (spec.confidence.level === 1) head.appendChild(h('span', { class: 'flag' }, 'Low confidence'));
     card.appendChild(head);
+    if (ext.top) card.appendChild(ext.top);
 
     var sb = h('button', { type: 'button', class: 'btn', 'aria-haspopup': 'dialog' });
     var host = h('div', { class: 'chartwrap' });
@@ -1086,7 +1222,8 @@
     function draw() { ({ line: drawLine, hbar: drawHBar, vbar: drawVBar, stack: drawStack })[spec.type](spec, host, cx); }
     draw();
     card.appendChild(host);
-    card.appendChild(h('p', { class: 'source' }, sourceText(spec)));
+    var srcEl = h('p', { class: 'source' }, sourceText(spec));
+    card.appendChild(srcEl);
     if (ext.bottom) card.appendChild(ext.bottom);
 
     var act = h('div', { class: 'actions' });
@@ -1115,22 +1252,23 @@
     card.redraw = function () {
       host.innerHTML = ''; draw();
       dt.innerHTML = ''; dt.appendChild(buildTable(spec));
-      title.textContent = meta.finding; sub.textContent = spec.subtitle + ' · ' + meta.range;
+      title.textContent = meta.finding; sub.textContent = spec.subtitle + ' · ' + meta.range; srcEl.textContent = sourceText(spec);
       relabel();
     };
     return card;
   }
 
   /* ---------- Source weighting (sliders + live chart) ---------- */
-  function weightsCard(q, live) {
+  function weightsCard(q, live, extra) {
     var names = [];
     q.charts.forEach(function (c) { c.sources.forEach(function (s) { if (names.indexOf(s.name) < 0) names.push(s.name); }); });
-    var card = h('article', { class: live ? 'chart-card weights solo' : 'chart-card weights', 'aria-labelledby': 'wt-t' });
+    var card = h('article', { class: 'chart-card weights', 'aria-labelledby': 'wt-t' });
     var left = h('div'), right = h('div', { class: 'wrows' });
-    card.appendChild(left); if (!live) card.appendChild(right);
+    card.appendChild(left); if (!live || extra) card.appendChild(right);
+    if (extra) right.appendChild(extra);
     left.appendChild(h('p', { class: 'tag12' }, 'Source weighting'));
     var title = h('h3', { id: 'wt-t' }); left.appendChild(title);
-    left.appendChild(h('p', { class: 'sub' }, live ? 'Drag to re-weight. Every item gets a weight from these three sliders, and the trend and breakdown below recalculate.' : '% weight contribution · ' + names.length + ' sources in this analysis'));
+    left.appendChild(h('p', { class: 'sub' }, live ? 'You set the weights. The AI never sets or changes them. Drag to re-weight: the trend, the guide and the breakdown recalculate from pre-computed sample scores.' : '% weight contribution · ' + names.length + ' sources in this analysis'));
 
     var sl = h('div', { class: 'wsliders' }), vals = {};
     [['cred', 'Credibility'], ['rec', 'Recency'], ['eng', 'Engagement']].forEach(function (p) {
@@ -1176,11 +1314,11 @@
 
   /* ---------- Example 1: live weighted trend ---------- */
   function rebrandHeadline(tr) {
-    var p = tr.points, last = p[11], d = last.weighted - p[7].weighted;
+    var p = tr.points, last = p[NW - 1], d = last.weighted - p[NW - 5].weighted;
     var dir = d > 3 ? 'rising' : d < -3 ? 'falling' : 'flat';
     var verdict = dir === 'rising' ? 'the right direction ahead of the rebrand' : dir === 'falling' ? 'the wrong direction ahead of the rebrand' : 'neither helping nor hurting ahead of the rebrand';
     var tail = last.lowCount ? 'but ' + last.lowCount + ' of ' + last.n + ' items in the latest window ' + (last.lowCount === 1 ? 'is' : 'are') + ' low confidence.' : 'and none of the ' + last.n + ' items in the latest window are low confidence.';
-    return 'Sentiment about Client X is ' + sgn(last.weighted, 0) + ' and ' + dir + ' (' + sgn(d, 0) + ' points over four weeks), which is ' + verdict + ', ' + tail;
+    return 'Sentiment about ' + BRAND + ' is ' + sgn(last.weighted, 0) + ' and ' + dir + ' (' + sgn(d, 0) + ' points over four weeks), which is ' + verdict + ', ' + tail;
   }
   function weightsNote() {
     var t = WT.cred + WT.rec + WT.eng;
@@ -1191,11 +1329,13 @@
 
   function buildRebrand(q, setHeadline) {
     var spec1 = q.charts[0], spec2 = q.charts[1], m1 = UI[spec1.id], m2 = UI[spec2.id];
-    var st = { sel: 11, tr: null }, detail = h('div', { class: 'detail' }), timer = null, card1, card2;
+    var st = { sel: NW - 1, tr: null, showAll: false }, detail = h('div', { class: 'detail' }), timer = null, card1, card2, wcard;
+    var guideBox = h('div', { class: 'guide' }), flagList = h('ul', { class: 'gflags' });
 
     function prepare() {
       st.tr = computeTrend(WT, ITEMS);
       var pts = st.tr.points, p = pts[st.sel], note = weightsNote();
+      spec1.source = 'Source: Demo sample data (fictional). ' + ITEMS.length + ' fictional items from 8 fictional sources, Weeks 1–' + NW + '. Scenario: ' + SCEN.name + '.';
       spec1.series[0].values = pts.map(function (x) { return round1(x.weighted); });
       spec1.series[1].values = pts.map(function (x) { return round1(x.unweighted); });
       spec1.extraCols = [
@@ -1203,16 +1343,16 @@
         { head: 'Weight from low-confidence items (%)', values: pts.map(function (x) { return Math.round(x.lowShare * 100); }) },
         { head: 'Low-confidence point', values: pts.map(function (x) { return x.flagged ? 'Yes' : 'No'; }) }
       ];
-      spec1.notes = [note];
+      spec1.notes = [note, 'Scenario: ' + SCEN.name + ' (sample data).'];
       var by = {};
       p.rows.forEach(function (r) { by[r.it.src.name] = (by[r.it.src.name] || 0) + r.share; });
       var names = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
       spec2.categories = names;
       spec2.series[0].values = names.map(function (n) { return round1(by[n] * 100); });
       spec2.extraCols = [{ head: 'Source credibility', values: names.map(function (n) { return SRC[n].cred / 100; }) }];
-      spec2.notes = [note + ' Selected point: Week ' + p.week + '.'];
-      var d = pts[11].weighted - pts[7].weighted;
-      m1.finding = 'Weighted sentiment about Client X is ' + (d > 3 ? 'rising' : d < -3 ? 'falling' : 'flat');
+      spec2.notes = [note + ' Selected point: Week ' + p.week + '.', 'Scenario: ' + SCEN.name + ' (sample data).'];
+      var d = pts[NW - 1].weighted - pts[NW - 5].weighted;
+      m1.finding = 'Weighted sentiment about ' + BRAND + ' is ' + (d > 3 ? 'rising' : d < -3 ? 'falling' : 'flat');
       m1.flags = [];
       pts.forEach(function (x, i) { if (x.flagged) m1.flags.push({ s: 0, i: i }); });
       m2.finding = names[0] + ' carries ' + Math.round(by[names[0]] * 100) + '% of the Week ' + p.week + ' value';
@@ -1227,13 +1367,55 @@
       return [p.n + ' items · ' + Math.round(p.lowShare * 100) + '% of weight low confidence'].concat(top.map(function (r) { return 'Top: ' + r.it.src.name + ' (' + r.it.id + ') ' + sgn(r.contrib, 1); }));
     }
 
+    /* Guide: rule flags, each one links to the items behind its week */
+    function buildGuide() {
+      guideBox.appendChild(h('p', { class: 'tag12' }, 'Guide · rule-based flags'));
+      guideBox.appendChild(flagList);
+      guideBox.appendChild(h('p', { class: 'gfoot' }, 'Early warning, not a forecast. Flags describe what already happened in the sample data.'));
+      var gs = h('details', { class: 'gset' });
+      gs.appendChild(h('summary', null, 'Edit rule thresholds (strategist settings)'));
+      var gin = h('div', { class: 'gin' });
+      [['alert', 'Alert line (score)', -100, 100, 1], ['speed', 'Fast move (points in 2 weeks)', 1, 100, 1], ['lowShare', 'Low-confidence share (%)', 1, 100, 1]].forEach(function (f) {
+        var lab = h('label', { class: 'fld', 'for': 'g-' + f[0] }); lab.appendChild(document.createTextNode(f[1]));
+        lab.appendChild(h('span', { class: 'hint', id: 'g-' + f[0] + '-h' }, 'Strategist setting'));
+        var v = f[0] === 'lowShare' ? Math.round(CFG.lowShare * 100) : CFG[f[0]];
+        var inp = h('input', { id: 'g-' + f[0], type: 'number', min: String(f[2]), max: String(f[3]), step: String(f[4]), value: String(v), inputmode: 'decimal', 'aria-describedby': 'g-' + f[0] + '-h' });
+        inp.addEventListener('input', function () {
+          var n = inp.valueAsNumber;
+          if (!(n >= f[2] && n <= f[3])) { inp.setAttribute('aria-invalid', 'true'); return; }
+          inp.setAttribute('aria-invalid', 'false');
+          CFG[f[0]] = f[0] === 'lowShare' ? n / 100 : n; refresh();
+        });
+        lab.appendChild(inp); gin.appendChild(lab);
+      });
+      gs.appendChild(gin); guideBox.appendChild(gs);
+    }
+    function renderGuide() {
+      flagList.innerHTML = '';
+      computeGuide(st.tr).forEach(function (f) {
+        var li = h('li');
+        li.appendChild(h('span', { class: f.kind === 'None' ? 'gk ok' : 'gk' }, f.kind === 'None' ? 'Quiet' : f.kind));
+        li.appendChild(h('span', { class: 'gt' }, f.text));
+        if (f.week) {
+          var b = h('button', { type: 'button', class: 'btn sm' }, 'Inspect Week ' + f.week);
+          b.setAttribute('aria-label', 'Inspect the items behind Week ' + f.week);
+          b.addEventListener('click', function () { select(f.week - 1, true); });
+          li.appendChild(b);
+        }
+        flagList.appendChild(li);
+      });
+    }
+
     function renderDetail() {
       var p = st.tr.points[st.sel], from = Math.max(1, p.week - 3);
       detail.innerHTML = '';
       detail.appendChild(h('p', { class: 'tag12' }, 'Selected point'));
-      detail.appendChild(h('h4', { class: 'dtitle' }, 'What makes up the Week ' + p.week + ' value'));
-      var why = p.flagged ? ' This point is flagged ? because ' + (p.n < 6 ? 'it has fewer than 6 items.' : '30% or more of its weight is low confidence.') : '';
+      detail.appendChild(h('h4', { class: 'dtitle', tabindex: '-1' }, 'What makes up the Week ' + p.week + ' value'));
+      var why = p.flagged ? ' This point is flagged ? because ' + (p.n < 6 ? 'it has fewer than 6 items.' : 'too much of its weight is low confidence.') : '';
       detail.appendChild(h('p', { class: 'dsum' }, 'Weighted ' + sgn(p.weighted, 1) + ' against unweighted ' + sgn(p.unweighted, 1) + ', from ' + p.n + ' items in Weeks ' + from + '–' + p.week + '. ' + p.lowCount + ' of them are low confidence (' + Math.round(p.lowShare * 100) + '% of the weight).' + why + ' Select another week: click the chart, or focus it and use the arrow keys.'));
+      detail.appendChild(h('p', { class: 'dsum' }, 'Every item is a sample item with a pre-computed sample score. None has a live link, and no AI model scored them in this demo. Low-confidence items are flagged, not hidden.'));
+      var all = p.rows.slice().sort(function (a, b) { return Math.abs(b.contrib) - Math.abs(a.contrib); });
+      var shown = st.showAll ? all : all.slice(0, 10), rest = st.showAll ? [] : all.slice(10);
       var wrap = h('div', { class: 'dwrap', tabindex: '0', role: 'region', 'aria-label': 'Item contributions for Week ' + p.week + ' (scrollable)' });
       var tb = h('table');
       tb.appendChild(h('caption', { class: 'sr-only' }, 'Contribution of each item to the Week ' + p.week + ' value, largest first (fictional sample data)'));
@@ -1241,14 +1423,18 @@
       [['Wk', 'l'], ['Source', 'l'], ['Item', 'l'], ['Sentiment', ''], ['Weight', ''], ['Contribution', ''], ['Confidence', 'l']].forEach(function (c) { tr.appendChild(h('th', { scope: 'col', class: c[1] }, c[0])); });
       thead.appendChild(tr); tb.appendChild(thead);
       var tbody = h('tbody'), total = 0;
-      p.rows.slice().sort(function (a, b) { return Math.abs(b.contrib) - Math.abs(a.contrib); }).forEach(function (r) {
+      shown.forEach(function (r) {
         var it = r.it, row = h('tr', it.lowConf ? { class: 'lowrow' } : {});
         total += r.contrib;
         row.appendChild(h('td', { class: 'l' }, String(it.week)));
         row.appendChild(h('td', { class: 'l' }, it.src.name));
-        row.appendChild(h('td', { class: 'l' }, it.id + ' · ' + it.title));
+        var ic = h('td', { class: 'l' });
+        ic.appendChild(h('strong', null, it.title)); ic.appendChild(document.createTextNode(' ')); ic.appendChild(h('span', { class: 'samp' }, 'Sample item ' + it.id));
+        ic.appendChild(h('span', { class: 'snip' }, '“' + it.snippet + '”'));
+        ic.appendChild(h('span', { class: 'rs' }, 'Evidence: “' + it.evidence + '” · Engagement ' + it.engagement.toLocaleString('en-US') + ' (score ' + it.eng.toFixed(2) + ') · No link: sample item'));
+        row.appendChild(ic);
         row.appendChild(h('td', null, sgn(it.sent, 0)));
-        row.appendChild(h('td', null, (r.share * 100).toFixed(1) + '%'));
+        row.appendChild(h('td', null, (r.share * 100).toFixed(1) + '%' + (r.cut ? ' (halved)' : '')));
         row.appendChild(h('td', null, sgn(r.contrib, 1)));
         var cc = h('td', { class: 'l' });
         if (it.lowConf) { cc.appendChild(h('span', { class: 'lc' }, '? Low confidence')); cc.appendChild(h('span', { class: 'rs' }, it.reason)); }
@@ -1256,33 +1442,74 @@
         row.appendChild(cc);
         tbody.appendChild(row);
       });
+      if (rest.length) {
+        var rc = 0, rsh = 0; rest.forEach(function (r) { rc += r.contrib; rsh += r.share; });
+        total += rc;
+        var orow = h('tr');
+        orow.appendChild(h('th', { scope: 'row', class: 'l', colspan: '4' }, 'Other ' + rest.length + ' items with smaller contributions'));
+        orow.appendChild(h('td', null, (rsh * 100).toFixed(1) + '%')); orow.appendChild(h('td', null, sgn(rc, 1))); orow.appendChild(h('td'));
+        tbody.appendChild(orow);
+      }
       tb.appendChild(tbody);
       var tf = h('tfoot'), fr = h('tr');
       fr.appendChild(h('th', { scope: 'row', class: 'l', colspan: '5' }, 'Total (the weighted value for this week)'));
       fr.appendChild(h('td', null, sgn(total, 1))); fr.appendChild(h('td'));
       tf.appendChild(fr); tb.appendChild(tf);
       wrap.appendChild(tb); detail.appendChild(wrap);
+      if (all.length > 10) {
+        var mb = h('button', { type: 'button', class: 'btn sm more' }, st.showAll ? 'Show top 10 only' : 'Show all ' + all.length + ' items');
+        mb.addEventListener('click', function () { st.showAll = !st.showAll; renderDetail(); var nb = detail.querySelector('.more'); if (nb) nb.focus(); });
+        detail.appendChild(mb);
+      }
     }
 
-    function select(i) {
-      if (i === st.sel) return;
-      st.sel = i;
-      if (card1.cx.api) card1.cx.api.select(i);
-      prepare(); card2.redraw(); renderDetail();
+    function select(i, focusDetail) {
+      if (i !== st.sel) {
+        st.sel = i; st.showAll = false;
+        if (card1.cx.api) card1.cx.api.select(i);
+        prepare(); card2.redraw(); renderDetail();
+      }
+      if (focusDetail) { var t = detail.querySelector('.dtitle'); if (t) t.focus(); }
     }
     function refresh() {
-      prepare(); card1.redraw(); card2.redraw(); renderDetail();
+      prepare(); card1.redraw(); card2.redraw(); renderGuide(); renderDetail();
       var t = rebrandHeadline(st.tr); setHeadline(t);
       clearTimeout(timer); timer = setTimeout(function () { announce(t); }, 800);
     }
 
-    prepare();
-    card1 = chartCard(spec1, q.id, 0, { selected: function () { return st.sel; }, onSelect: select, tipExtra: tipExtra, noTop: true, bottom: detail });
+    // Scenario picker and the duplicate setting live in the weights card.
+    var extra = h('div'), fs = h('fieldset', { class: 'scen' });
+    fs.appendChild(h('legend', { class: 'tag12' }, 'Scenario · sample data'));
+    SCENARIOS.forEach(function (sc) {
+      var lab = h('label'), inp = h('input', sc.id === SCEN.id ? { type: 'radio', name: 'scen', value: sc.id, checked: '' } : { type: 'radio', name: 'scen', value: sc.id });
+      lab.appendChild(inp); lab.appendChild(h('span', { class: 'sn' }, sc.name)); lab.appendChild(h('span', { class: 'sd' }, sc.blurb));
+      inp.addEventListener('change', function () { if (inp.checked) { loadScenario(sc.id); st.sel = NW - 1; st.showAll = false; refresh(); } });
+      fs.appendChild(lab);
+    });
+    extra.appendChild(fs);
+    var chk = h('label', { class: 'chk' }), cb = h('input', CFG.downweight ? { type: 'checkbox', id: 'cfg-down', checked: '' } : { type: 'checkbox', id: 'cfg-down' });
+    chk.appendChild(cb); chk.appendChild(h('span', { class: 'sn' }, 'Down-weight duplicate and off-topic items to ' + Math.round(CFG.dupFactor * 100) + '%'));
+    chk.appendChild(h('span', { class: 'sd' }, 'Strategist setting. Off by default. These items are flagged either way.'));
+    cb.addEventListener('change', function () { CFG.downweight = cb.checked; refresh(); });
+    extra.appendChild(chk);
+    var hlab = h('label', { class: 'fld hl', 'for': 'cfg-half' }); hlab.appendChild(document.createTextNode('Recency half-life (weeks)'));
+    hlab.appendChild(h('span', { class: 'hint', id: 'cfg-half-h' }, 'Strategist setting. A week-old item counts about 70% as much when this is 2.'));
+    var hin = h('input', { id: 'cfg-half', type: 'number', min: '0.5', max: '8', step: '0.5', value: String(CFG.halfLife), inputmode: 'decimal', 'aria-describedby': 'cfg-half-h' });
+    hin.addEventListener('input', function () {
+      var n = hin.valueAsNumber;
+      if (!(n >= 0.5 && n <= 8)) { hin.setAttribute('aria-invalid', 'true'); return; }
+      hin.setAttribute('aria-invalid', 'false'); CFG.halfLife = n; refresh();
+    });
+    hlab.appendChild(hin); extra.appendChild(hlab);
+
+    prepare(); buildGuide();
+    card1 = chartCard(spec1, q.id, 0, { selected: function () { return st.sel; }, onSelect: function (i) { select(i); }, tipExtra: tipExtra, noTop: true, top: guideBox, bottom: detail });
     card2 = chartCard(spec2, q.id, 1, { noTop: true });
-    renderDetail();
+    wcard = weightsCard(q, true, extra);
+    renderGuide(); renderDetail();
     setHeadline(rebrandHeadline(st.tr));
     refreshers.push(refresh);
-    return [card1, card2];
+    return [wcard, card1, card2];
   }
 
   /* ---------- Sources drawer ---------- */
@@ -1405,7 +1632,7 @@
       results.appendChild(h('p', { class: 'tag12 echo' }, 'Finding'));
       var hl = h('h2', { class: 'headline', tabindex: '-1' }, q.headline(q.charts));
       results.appendChild(hl);
-      results.appendChild(weightsCard(q, !!q.build));
+      if (!q.build) results.appendChild(weightsCard(q, false));
       (q.build ? q.build(q, function (t) { hl.textContent = t; }) : q.charts.map(function (c, i) { return chartCard(c, q.id, i); })).forEach(function (c) { results.appendChild(c); });
       [].forEach.call(results.children, function (el, i) { el.classList.add('rise'); el.style.setProperty('--i', String(Math.min(i, 5))); });
       hl.focus({ preventScroll: true });
@@ -1450,7 +1677,8 @@
     { id: 'src', label: 'Source access cost per item ($ per item)', def: 0.05, step: 0.01, hint: 'Assumption, not a real price' },
     { id: 'mins', label: 'Strategist minutes per run', def: 20, step: 5, hint: 'Assumption, not a real price' },
     { id: 'rate', label: 'Strategist hourly rate ($ per hour)', def: 50, step: 5, hint: 'Assumption, not a real price' },
-    { id: 'runs', label: 'Analyses per month', def: 40, step: 1, hint: 'Assumption, not a real volume' }
+    { id: 'runs', label: 'Analyses per month', def: 40, step: 1, hint: 'Assumption, not a real volume' },
+    { id: 'budget', label: 'Monthly budget for analyses ($)', def: 1000, step: 100, hint: 'Capacity assumption, not a real budget' }
   ];
   (function () {
     var box = document.getElementById('costFields'), els = {}, errs = {}, liveTimer = null;
@@ -1482,7 +1710,7 @@
       var v = read(), rows = document.getElementById('cRows'), bar = document.getElementById('cBar');
       rows.innerHTML = ''; bar.innerHTML = '';
       if (!v) {
-        ['cTotal', 'cInline', 'cMonth'].forEach(function (id) { document.getElementById(id).textContent = 'n/a'; });
+        ['cTotal', 'cInline', 'cMonth', 'cCap'].forEach(function (id) { document.getElementById(id).textContent = 'n/a'; });
         document.getElementById('cMonthLabel').textContent = 'Monthly total';
         bar.setAttribute('aria-label', 'Cost split unavailable');
         announceCost('Fix the highlighted inputs to see an estimate.');
@@ -1508,7 +1736,9 @@
       document.getElementById('cInline').textContent = money(total);
       document.getElementById('cMonthLabel').textContent = 'Monthly total for ' + num(v.runs) + (v.runs === 1 ? ' analysis' : ' analyses');
       document.getElementById('cMonth').textContent = money(month);
-      announceCost('Estimated cost per analysis ' + money(total) + '. Monthly total for ' + num(v.runs) + ' analyses ' + money(month) + '.');
+      var cap = total > 0 ? Math.floor(v.budget / total) : null;
+      document.getElementById('cCap').textContent = cap === null ? 'n/a' : num(cap) + (cap === 1 ? ' analysis' : ' analyses');
+      announceCost('Estimated cost per analysis ' + money(total) + '. Monthly total for ' + num(v.runs) + ' analyses ' + money(month) + '. The budget covers ' + (cap === null ? 'any number of' : num(cap)) + ' analyses a month.');
     }
     function announceCost(msg) {
       clearTimeout(liveTimer);
@@ -1525,7 +1755,7 @@
   function syncBanner() { document.documentElement.style.setProperty('--banner-h', document.getElementById('banner').offsetHeight + 'px'); }
   syncBanner(); window.addEventListener('resize', syncBanner);
 
-  window.__trenddesk = { buildCSV: buildCSV, QUERIES: QUERIES, computeTrend: computeTrend, ITEMS: ITEMS, WT: WT };   // test hook for the CSV check
+  window.__solaris = { buildCSV: buildCSV, QUERIES: QUERIES, computeTrend: computeTrend, computeGuide: computeGuide, loadScenario: loadScenario, SCENARIOS: SCENARIOS, get ITEMS() { return ITEMS; }, WT: WT, CFG: CFG };   // test hook for the CSV check
 })();
 </script>
 </body>
