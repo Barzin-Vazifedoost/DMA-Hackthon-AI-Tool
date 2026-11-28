@@ -418,7 +418,7 @@
   </section>
 
   <p class="fine">All platforms, topics, sources and figures in this prototype are fictional placeholders (Platform A, Topic X, and so on). Nothing here describes a real company, product or market.</p>
-  <p class="fine">Internal prototype. Solaris is a fictional product name used for this demo (it is also the name of an existing operating system), and Northfield Outdoor Co. is a fictional client. No personal data is collected.</p>
+  <p class="fine">Internal prototype. Solaris is a fictional product name used for this demo (it is also the name of an existing operating system), and Northstar Coffee is a fictional client. No personal data is collected.</p>
   <p class="fine"><strong>Early warning, not a forecast.</strong></p>
 </main>
 
@@ -449,7 +449,7 @@
   var weeks = []; for (var w = 1; w <= 8; w++) weeks.push('W' + w);
 
   /* ---------- Fictional sentiment items for Example 1 (generated once per scenario, deterministic) ---------- */
-  var BRAND = 'Northfield Outdoor Co.';   // the fictional client in Example 1
+  var BRAND = 'Northstar Coffee';   // the fictional client in Example 1
   var NW = 9;                      // weeks in the sample window (about 60 days)
   var WEEKSN = []; for (var wk = 1; wk <= NW; wk++) WEEKSN.push('W' + wk);
 
@@ -470,7 +470,7 @@
   ];
   SOURCES.forEach(function (sc) { sc.cred = CRED_TIERS[sc.tier]; });
   var ENG_SCALE = { News: 400, Newsletter: 250, Reviews: 120, Blog: 90, Social: 2500, Forum: 600 };
-  var ITEM_THEMES = ['customer service', 'jacket quality', 'pricing', 'rebrand teaser', 'delivery times', 'store experience'];
+  var ITEM_THEMES = ['customer service', 'cold brew taste', 'pricing', 'rebrand teaser', 'delivery times', 'store experience'];
   var PROFILES = {   // noise and score-confidence ranges per kind of source
     news:  { noise: 10, conf: [0.70, 0.28] },
     mid:   { noise: 16, conf: [0.55, 0.40] },
@@ -500,7 +500,7 @@
     mix: [['{b} on {t}: some things are better, some are not.', 'some things are better, some are not'], ['Mixed feelings on {t} from {b} so far.', 'Mixed feelings on {t}'],
           ['Hard to say yet whether the {t} at {b} is an improvement.', 'Hard to say yet']],
     sarc: [['Great, another {t} update from {b}. Absolutely thrilled.', 'Absolutely thrilled'], ['Oh sure, the {t} at {b} is just perfect. Love waiting.', 'Love waiting']],
-    off: [['Northfield road reopens after flooding, drivers urged to take care.', 'road reopens after flooding'], ['Northfield council debates new parking rules.', 'council debates new parking rules']]
+    off: [['Northstar road reopens after flooding, drivers urged to take care.', 'road reopens after flooding'], ['Northstar council debates new parking rules.', 'council debates new parking rules']]
   };
   function rng(seed) {
     return function () {
@@ -554,7 +554,7 @@
         if (src.profile !== 'news' && roll2 < 0.05) {
           pair = fillSnip(SNIP.sarc[Math.floor(r() * SNIP.sarc.length)], theme); sent = 15 + Math.round(r() * 10); conf = Math.round((0.3 + r() * 0.15) * 100) / 100; flags.push('possible_sarcasm');
         } else if (src.profile !== 'news' && roll2 < 0.09) {
-          pair = fillSnip(SNIP.off[Math.floor(r() * SNIP.off.length)], theme); sent = -(30 + Math.round(r() * 20)); conf = Math.round((0.45 + r() * 0.2) * 100) / 100; flags.push('off_topic'); title = 'Local news mentioning “Northfield”';
+          pair = fillSnip(SNIP.off[Math.floor(r() * SNIP.off.length)], theme); sent = -(30 + Math.round(r() * 20)); conf = Math.round((0.45 + r() * 0.2) * 100) / 100; flags.push('off_topic'); title = 'Local news mentioning “Northstar”';
         } else {
           var tone = sent > 20 ? 'pos' : sent < -20 ? 'neg' : 'mix';
           pair = fillSnip(SNIP[tone][Math.floor(r() * SNIP[tone].length)], theme);
@@ -1758,5 +1758,246 @@
   window.__solaris = { buildCSV: buildCSV, QUERIES: QUERIES, computeTrend: computeTrend, computeGuide: computeGuide, loadScenario: loadScenario, SCENARIOS: SCENARIOS, get ITEMS() { return ITEMS; }, WT: WT, CFG: CFG };   // test hook for the CSV check
 })();
 </script>
+<!-- ===================== ENVISION DEMO MODE (preloaded, no network) ===================== -->
+<style>
+#sx,#sx *{box-sizing:border-box}#sx table,#sx td,#sx th{font-family:inherit !important}
+.sx-open{position:fixed;right:20px;bottom:20px;z-index:60;font:700 18px var(--sans);background:#151515;color:#fff;border:0;padding:16px 26px;cursor:pointer}
+#sx{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:290px 1fr;background:#F3F0EA;color:#151515;font:18px/1.45 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
+#sx[hidden]{display:none}
+.sx-side{background:#141414;color:#D9D4CB;display:flex;flex-direction:column;padding:22px 14px}
+.sx-brand{display:flex;align-items:center;gap:12px;padding:4px 12px 20px}
+.sx-mark{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F5F1E8 0 30%,#B38B6D 31% 100%)}
+.sx-brand b{color:#fff;font-size:21px;letter-spacing:-.02em;display:block;line-height:1}
+.sx-brand small{font-size:13px;color:#8A847A}
+.sx-proj{margin:0 6px 18px;padding:12px 14px;background:#1F1F1F;border:1px solid #2C2C2C;border-radius:8px;font-size:15px}
+.sx-proj small{display:block;color:#8A847A;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.sx-nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;margin:2px 0;border-radius:8px;color:#B9B3A8;font-size:17px;font-weight:500;cursor:pointer;text-decoration:none}
+.sx-nav a:hover{background:#1F1F1F}
+.sx-nav a.on{background:#F5F1E8;color:#151515;font-weight:700}
+.sx-nav svg{width:20px;height:20px;flex:none}
+.sx-sep{height:1px;background:#2C2C2C;margin:14px 8px}
+.sx-key{margin-top:auto;padding:12px;font-size:13px;line-height:1.9}
+.sx-user{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid #2C2C2C;font-size:14px}
+.sx-user i{width:30px;height:30px;border-radius:50%;background:#B38B6D;display:grid;place-items:center;color:#151515;font-style:normal;font-weight:700;font-size:13px}
+.sx-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.sx-top{display:flex;align-items:center;gap:16px;padding:14px 32px;background:#fff;border-bottom:1px solid #E2DCD0}
+.sx-crumb{font-size:15px;color:#6B665E}
+.sx-crumb b{color:#151515}
+.sx-search{margin-left:auto;width:320px;padding:9px 14px;border:1px solid #E2DCD0;border-radius:8px;color:#9A948A;font-size:15px;background:#FAF8F4}
+.sx-btn{font:600 16px inherit;font-family:inherit;padding:11px 18px;border-radius:8px;border:1px solid #151515;background:#151515;color:#fff;cursor:pointer;white-space:nowrap}
+.sx-btn.ghost{background:#fff;color:#151515;border-color:#D3CCBF}
+.sx-btn.big{font-size:19px;padding:14px 24px}
+.sx-x{font:500 14px inherit;font-family:inherit;background:none;border:1px solid #D3CCBF;border-radius:8px;padding:8px 12px;cursor:pointer}
+.sx-body{flex:1;overflow:auto;padding:26px 32px 40px}
+.sx-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.sx-ph h1{font-size:38px;line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.sx-ph p{margin:6px 0 0;color:#6B665E;font-size:18px}
+.sx-g{display:grid;gap:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c12{grid-template-columns:1.25fr 1fr}.c21{grid-template-columns:2fr 1fr}
+.sx-card{background:#fff;border:1px solid #E2DCD0;border-radius:12px;padding:20px 22px}
+.sx-card h3{margin:0 0 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#6B665E;font-weight:700;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sx-card h2{margin:0 0 10px;font-size:24px;letter-spacing:-.02em}
+.sx-kpi b{display:block;font-size:44px;letter-spacing:-.03em;line-height:1.05}
+.sx-kpi span{color:#6B665E;font-size:16px}
+.bd{display:inline-flex;align-items:center;gap:6px;font:700 11.5px inherit;font-family:inherit;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.bd:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bd.im{background:#E3F1E6;color:#1F6B37}.bd.il{background:#FBEBDD;color:#9A4B12}.bd.pl{background:#E8E6F4;color:#4A3F8C}.bd.re{background:#151515;color:#fff}.bd.re:before{background:#7FD39A}
+.sx-tbl{width:100%;border-collapse:collapse;font-size:17px}
+.sx-tbl th{text-align:left;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6B665E;padding:8px 10px;border-bottom:1px solid #E2DCD0}
+.sx-tbl td{padding:11px 10px;border-bottom:1px solid #EEE9DF;vertical-align:top}
+.sx-bar{height:12px;background:#EEE9DF;border-radius:6px;overflow:hidden}
+.sx-bar i{display:block;height:100%;background:#151515;border-radius:6px}
+.sx-ai{background:#151515;color:#F5F1E8;border-radius:12px;padding:20px 22px}
+.sx-ai h3{color:#B9B3A8}
+.sx-ai p{margin:0;font-size:20px;line-height:1.45}
+.sx-li{margin:0;padding:0;list-style:none}
+.sx-li li{padding:9px 0;border-bottom:1px solid #EEE9DF;display:flex;gap:12px}
+.sx-li li:last-child{border:0}
+.ok{color:#1F6B37;font-weight:800}.no{color:#A23A26;font-weight:800}
+.sx-asset{display:flex;gap:18px}
+.sx-asset img{width:170px;border-radius:6px;border:1px solid #E2DCD0;flex:none}
+.sx-drop{border:2px dashed #CFC7B8;border-radius:12px;padding:22px;text-align:center;color:#6B665E;background:#FAF8F4}
+.sx-f label{display:block;font-size:14px;font-weight:700;color:#6B665E;margin:0 0 6px;letter-spacing:.02em}
+.sx-in{border:1px solid #D3CCBF;border-radius:8px;padding:10px 12px;background:#FAF8F4;font-size:17px;margin-bottom:14px}
+.sx-chip{display:inline-block;border:1px solid #D3CCBF;border-radius:999px;padding:5px 12px;margin:0 6px 6px 0;font-size:15px;background:#fff}
+.sx-chip.on{background:#151515;color:#fff;border-color:#151515}
+.sx-rec{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #EEE9DF}
+.sx-rec:last-child{border:0}
+.sx-rec .t{flex:1}.sx-rec .t small{display:block;color:#6B665E;font-size:14px}
+.sx-tog{width:44px;height:26px;border-radius:13px;background:#151515;position:relative;flex:none}
+.sx-tog:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sx-tog.off{background:#D3CCBF}.sx-tog.off:after{right:auto;left:3px}
+.sx-count{font-size:84px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.sx-dots{display:grid;grid-template-columns:repeat(23,1fr);gap:4px;margin:14px 0}
+.sx-dots span{aspect-ratio:1;border-radius:2px;background:#EEE9DF}.sx-dots .a{background:#A39E95}.sx-dots .b{background:#151515}
+.sx-feed div{padding:8px 0;border-bottom:1px solid #EEE9DF;font-size:16px;animation:sxin .3s ease-out}
+.sx-feed b{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:4px;background:#151515;color:#fff;font-size:13px;margin-right:10px}
+.sx-feed b.a{background:#A39E95}
+@keyframes sxin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sx-split{display:flex;height:64px;border-radius:10px;overflow:hidden;font-weight:800;font-size:26px}
+.sx-split div{display:flex;align-items:center;padding:0 18px}
+.sx-big{font-size:96px;font-weight:800;letter-spacing:-.05em;line-height:.9}
+.sx-int{display:flex;gap:14px;align-items:center}
+.sx-logo{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex:none}
+.sx-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center}
+.sx-vs h2{font-size:40px;margin:4px 0 0;letter-spacing:-.03em}
+.sx-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#151515;color:#fff;padding:12px 18px;border-radius:8px;font-size:16px;z-index:120}
+.sx-next{display:flex;justify-content:flex-end;margin-top:22px}
+</style>
+
+<button class="sx-open" id="dmOpen" type="button">Open Solaris by Envision</button>
+
+<div id="sx" hidden>
+  <aside class="sx-side">
+    <div class="sx-brand"><div class="sx-mark"></div><div><b>Solaris</b><small>by Envision</small></div></div>
+    <div class="sx-proj"><small>Project</small>Northstar Coffee · Cold Brew</div>
+    <nav class="sx-nav" id="sxNav"></nav>
+    <div class="sx-key"><span class="bd im">Working in demo</span><br><span class="bd il">Illustrative data</span><br><span class="bd pl">Planned</span><br><span class="bd re">Real research</span></div>
+    <div class="sx-user"><i>JN</i><div>Brand team<br><small style="color:#8A847A">Northstar Coffee</small></div></div>
+  </aside>
+  <section class="sx-main">
+    <div class="sx-top"><div class="sx-crumb" id="sxCrumb"></div><div class="sx-search">Search studies, sources, assets…</div><button class="sx-x" id="sxExit" type="button">Exit to Solaris classic</button></div>
+    <div class="sx-body" id="sxBody"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var A = 'ads/ad-a.png', B = 'ads/ad-b.png', QR = 'ads/qr.svg';
+  var I = {
+    ov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+    mi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>',
+    ca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>',
+    at: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11h5M19.5 8.5v5"/></svg>',
+    an: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    st: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>',
+    in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7V3M15 7V3M7 7h10v5a5 5 0 01-10 0zM12 17v4"/></svg>'
+  };
+  var PAGES = [['ov', 'Overview'], ['mi', 'Market Intelligence'], ['ca', 'Creative Analysis'], ['at', 'Audience Testing'], ['an', 'Campaign Analytics'], ['st', 'AI Strategist'], ['in', 'Integrations']];
+  var IM = '<span class="bd im">Working in demo</span>', IL = '<span class="bd il">Illustrative</span>', PL = '<span class="bd pl">Planned</span>', RE = '<span class="bd re">Real research</span>';
+  var launched = false, timers = [];
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function next(id, label) { return '<div class="sx-next"><button class="sx-btn big" data-go="' + id + '">' + label + ' →</button></div>'; }
+  function ph(t, sub, right) { return '<div class="sx-ph"><div><h1>' + t + '</h1><p>' + sub + '</p></div>' + (right || '') + '</div>'; }
+
+  var R = {
+    ov: function () { return ph('Cold Brew · campus launch', 'Northstar Coffee · university students 18 to 25 · budget $100,000 CAD', '<button class="sx-btn big" data-go="mi">Continue study →</button>') +
+      '<div class="sx-g c4">' +
+      '<div class="sx-card sx-kpi"><h3>Sources analyzed ' + IL + '</h3><b>8</b><span>feeds, reviews, forums</span></div>' +
+      '<div class="sx-card sx-kpi"><h3>Concepts</h3><b>2</b><span>A · Premium &nbsp; B · Study nights</span></div>' +
+      '<div class="sx-card sx-kpi"><h3>Study responses ' + IL + '</h3><b>184</b><span>students · complete</span></div>' +
+      '<div class="sx-card sx-kpi"><h3>Objective</h3><b style="font-size:30px;line-height:1.2">Awareness, café visits, sales</b></div></div>' +
+      '<div class="sx-g c21" style="margin-top:18px"><div class="sx-card"><h3>Workflow</h3>' +
+      '<ul class="sx-li">' + [['Research the market', 'Market Intelligence', 'mi'], ['Analyze both concepts', 'Creative Analysis', 'ca'], ['Test with real students', 'Audience Testing', 'at'], ['Compare evidence', 'Campaign Analytics', 'an'], ['Get the recommendation', 'AI Strategist', 'st']].map(function (r) { return '<li><span class="ok">✓</span><span style="flex:1"><b>' + r[0] + '</b> <span style="color:#6B665E">· ' + r[1] + '</span></span><a data-go="' + r[2] + '" style="cursor:pointer;color:#5F4330;font-weight:600">Open</a></li>'; }).join('') + '</ul></div>' +
+      '<div class="sx-card"><h3>Concepts <span class="bd il">AI-generated mockups</span></h3><div style="display:flex;gap:14px"><img src="' + A + '" style="width:48%;border-radius:6px"><img src="' + B + '" style="width:48%;border-radius:6px"></div><p style="margin:12px 0 0;color:#6B665E">Brand hypothesis: <b style="color:#151515">A wins</b> (premium sells)</p></div></div>'; },
+
+    mi: function () { return ph('Market Intelligence', 'How university students buy coffee. Every claim links to a source.', '<span class="bd im">Solaris research engine</span>') +
+      '<div class="sx-ai"><h3>AI summary ' + IL + '</h3><p>Students talk about coffee as <b>fuel for long study nights</b> and a reason to meet friends. Price and being close to campus matter most. Most brands sell either cheap convenience or premium craft. <b>Nobody owns the study-night moment.</b></p></div>' +
+      '<div class="sx-g c3" style="margin-top:18px">' +
+      '<div class="sx-card"><h3>Consumer themes ' + IL + '</h3>' + [['Price and value', 31], ['Late-night studying', 27], ['Close to campus', 23], ['Café with friends', 19]].map(function (r) { return '<div style="display:flex;justify-content:space-between;font-size:17px;margin-top:10px"><span>' + r[0] + '</span><b>' + r[1] + '%</b></div><div class="sx-bar"><i style="width:' + r[1] * 2.5 + '%"></i></div>'; }).join('') + '</div>' +
+      '<div class="sx-card"><h3>Student needs ' + IL + '</h3><ul class="sx-li"><li>Affordable on a student budget</li><li>Open late, near campus</li><li>Quick between classes</li><li>A place to study together</li></ul></div>' +
+      '<div class="sx-card"><h3>Competitors ' + IL + '</h3><table class="sx-tbl"><tr><th>Brand</th><th>Leads with</th></tr><tr><td>National chain</td><td>App deals, speed</td></tr><tr><td>Campus café</td><td>Lowest price</td></tr><tr><td>Specialty roaster</td><td>Craft and origin</td></tr></table><p style="margin:10px 0 0;font-size:15px;color:#6B665E">Gap: the study-night moment.</p></div></div>' +
+      '<div class="sx-card" style="margin-top:18px"><h3>Sources</h3><table class="sx-tbl"><tr><th>Source</th><th>Used for</th><th>Status</th></tr>' +
+      '<tr><td>Bentley-Gallup, 2026 · 3,270 US adults</td><td>62% find AI-created people in ads unacceptable, even when disclosed. Both concepts are AI mockups.</td><td>' + RE + '</td></tr>' +
+      '<tr><td>IAB and Sonata Insights, Jan 2026 · 104 execs, 505 consumers aged 16 to 43</td><td>Executives overestimate young consumers\' approval of AI ads (82% vs 45%)</td><td>' + RE + '</td></tr>' +
+      '<tr><td>Review Site 1, Forum 1, Platform A and B feeds</td><td>Student themes, needs, competitors</td><td>' + IL + '</td></tr>' +
+      '<tr><td>Brandwatch, Google Trends</td><td>Live listening and search trends</td><td>' + PL + '</td></tr></table></div>' + next('ca', 'Analyze the creative'); },
+
+    ca: function () {
+      function asset(img, name, sub, al, s, w) { return '<div class="sx-card"><h3>' + name + ' <span class="bd im">Uploaded</span></h3><div class="sx-asset"><img src="' + img + '"><div style="flex:1"><p style="margin:0 0 10px;font-size:20px;font-weight:700">' + sub + '</p>' +
+        '<table class="sx-tbl" style="font-size:16px"><tr><th>Student need</th><th>Fit</th></tr>' + al.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table></div></div>' +
+        '<div class="sx-g c2" style="margin-top:14px"><div><h3 style="margin-bottom:6px">Strengths</h3>' + s.map(function (x) { return '<div style="padding:4px 0"><span class="ok">✓</span> ' + x + '</div>'; }).join('') + '</div><div><h3 style="margin-bottom:6px">Weaknesses</h3>' + w.map(function (x) { return '<div style="padding:4px 0"><span class="no">✗</span> ' + x + '</div>'; }).join('') + '</div></div></div>'; }
+      return ph('Creative Analysis', 'AI reads each concept against the research. Hypotheses until students test them.', '<span class="bd il">AI interpretation</span>') +
+        '<div class="sx-drop" id="sxDrop"><b style="color:#151515">Drop ads, videos or scripts here</b> · or <u>browse</u> · JPG, PNG, MP4, PDF</div>' +
+        '<div class="sx-g c2" style="margin-top:18px">' +
+        asset(A, 'Concept A · Premium product', '"Crafted for the few who know."', [['Product appeal', '<b class="ok">Strong</b>'], ['Study-night moment', '<b>Partial</b>'], ['Social café', '<b class="no">Missing</b>'], ['Affordability', '<b class="no">Missing</b>']], ['The drink is the hero', 'Premium, distinctive look'], ['"The few" can feel exclusive', 'No people, no occasion']) +
+        asset(B, 'Concept B · Student storytelling', '"For the nights that turn into mornings."', [['Product appeal', '<b>Partial</b>'], ['Study-night moment', '<b class="ok">Strong</b>'], ['Social café', '<b class="ok">Strong</b>'], ['Affordability', '<b class="no">Missing</b>']], ['Owns the study-night gap', 'Clear call to visit a café'], ['Drink is small in frame', 'AI-generated people may hurt trust']) +
+        '</div><p style="margin:12px 0 0;font-size:15px;color:#6B665E">Both concepts are AI-generated mockups made for this demo, not real client work.</p>' + next('at', 'Test with real students'); },
+
+    at: function () { return ph('Audience Testing', 'Create a study. Real students only. No synthetic respondents.', launched ? '<span class="bd il">Simulated responses</span>' : '<button class="sx-btn big" id="sxLaunch">Launch study</button>') +
+      '<div class="sx-g c12"><div class="sx-card sx-f"><h3>New study <span class="bd im">Working in demo</span></h3>' +
+      '<label>Study name</label><div class="sx-in">Northstar Cold Brew · A vs B</div>' +
+      '<div class="sx-g c2" style="gap:14px"><div><label>Audience</label><div class="sx-in">Canada · ages 18 to 25</div></div><div><label>Screener</label><div class="sx-in">Enrolled university student</div></div></div>' +
+      '<label>Sample size</label><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div class="sx-bar" style="flex:1;height:8px"><i style="width:46%"></i></div><b style="font-size:22px">184</b></div>' +
+      '<label>Questions</label><div>' + ['A/B preference', 'Unaided brand recall', 'Relevance to me (1 to 5)', 'Would you try it? (purchase consideration)', 'Why? (open answer)'].map(function (q) { return '<span class="sx-chip on">' + q + '</span>'; }).join('') + '</div></div>' +
+      (launched ? '<div class="sx-card"><h3>Live responses <span class="bd il">Simulated</span></h3><div class="sx-count" id="sxCnt">0</div><span style="color:#6B665E">of 184 students</span><div class="sx-dots" id="sxDots"></div><div class="sx-feed" id="sxFeed"></div></div>' :
+      '<div class="sx-card"><h3>Recruit participants</h3>' +
+      '<div class="sx-rec"><div class="sx-tog"></div><div class="t"><b>Shareable survey link</b><small>solaris.envision/s/northstar-cold-brew</small></div><button class="sx-btn ghost" id="sxCopy">Copy</button></div>' +
+      '<div class="sx-rec"><div class="sx-tog"></div><div class="t"><b>QR code</b><small>Campus posters, cafés, cup sleeves</small></div><img src="' + QR + '" style="width:64px;height:64px"></div>' +
+      '<div class="sx-rec"><div class="sx-tog"></div><div class="t"><b>Student clubs and newsletters</b><small>Shared through campus partners</small></div>' + IM + '</div>' +
+      '<div class="sx-rec"><div class="sx-tog off"></div><div class="t"><b>Prolific research panel</b><small>Verified students, 18 to 25, Canada</small></div>' + PL + '</div></div>') +
+      '</div>'; },
+
+    an: function () { return ph('Campaign Analytics', 'Three kinds of evidence, kept separate. All results in this project are illustrative.') +
+      '<div class="sx-card"><h3>Human research panel · 184 students <span class="bd il">Illustrative results</span></h3>' +
+      '<div style="display:flex;align-items:center;gap:32px"><div><div class="sx-big">68%</div><div style="font-size:20px;font-weight:700">preferred Concept B</div></div><div style="flex:1"><div class="sx-split"><div style="width:32%;background:#A39E95;color:#fff">A 32%</div><div style="width:68%;background:#151515;color:#fff;justify-content:flex-end">B 68%</div></div>' +
+      '<div class="sx-g c3" style="margin-top:16px;gap:12px"><div><span style="color:#6B665E;font-size:15px">Remembered Northstar</span><br><b style="font-size:28px">72%</b> <span style="color:#9A948A">vs 41%</span></div><div><span style="color:#6B665E;font-size:15px">Relevant to me</span><br><b style="font-size:28px">4.2</b> <span style="color:#9A948A">vs 3.1</span></div><div><span style="color:#6B665E;font-size:15px">Would try it</span><br><b style="font-size:28px">61%</b> <span style="color:#9A948A">vs 44%</span></div></div></div></div>' +
+      '<p style="margin:14px 0 0;font-size:15px;color:#6B665E">B vs A. Simulated for this demo. No real students were surveyed.</p></div>' +
+      '<div class="sx-g c2" style="margin-top:18px">' +
+      '<div class="sx-card"><h3>Organic social test <span class="bd il">Illustrative</span></h3><table class="sx-tbl"><tr><th>Metric</th><th>A</th><th>B</th></tr><tr><td>Avg watch time</td><td>4.2s</td><td><b>7.8s</b></td></tr><tr><td>Saves per 1,000 views</td><td>6</td><td><b>14</b></td></tr></table><p style="margin:8px 0 0;font-size:14px;color:#6B665E">Directional only. Organic reach differs by post.</p></div>' +
+      '<div class="sx-card"><h3>Paid experiments <span class="bd il">Illustrative</span> <span class="bd pl">Planned</span></h3><table class="sx-tbl"><tr><th>Metric</th><th>A</th><th>B</th></tr><tr><td>Click-through rate</td><td>1.1%</td><td><b>2.3%</b></td></tr><tr><td>Cost per café visit</td><td>$24</td><td><b>$15</b></td></tr></table>' +
+      '<div style="display:flex;gap:10px;margin-top:12px">' + [['Meta', '#1877F2'], ['TikTok', '#151515'], ['LinkedIn', '#0A66C2']].map(function (r) { return '<button class="sx-btn ghost" style="flex:1" data-toast="Planned integration. Not connected in this demo."><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + r[1] + ';margin-right:8px"></span>Connect ' + r[0] + '</button>'; }).join('') + '</div></div></div>' + next('st', 'Ask the AI Strategist'); },
+
+    st: function () { return ph('AI Strategist', 'Built from the research and the test results. Read it, then decide.', '<span class="bd il">Based on illustrative results</span>') +
+      '<div class="sx-card"><div class="sx-vs"><div><span style="color:#6B665E;font-weight:700;letter-spacing:.06em;font-size:14px">THE BRAND ASSUMED</span><h2>Premium sells. Run A.</h2></div><div style="font-size:48px;color:#A39E95">→</div><div><span style="color:#A23A26;font-weight:700;letter-spacing:.06em;font-size:14px">STUDENTS CHOSE</span><h2 style="color:#A23A26">Study nights. 68% chose B.</h2></div></div></div>' +
+      '<div class="sx-g c3" style="margin-top:18px">' +
+      '<div class="sx-card"><h3>Revised creative brief</h3><ul class="sx-li"><li><b>Moment</b>&nbsp;Late study nights with friends</li><li><b>Product</b>&nbsp;A\'s cold brew close-up</li><li><b>Offer</b>&nbsp;A student price on screen</li><li><b>Action</b>&nbsp;Find your nearest café</li></ul></div>' +
+      '<div class="sx-card"><h3>Recommended changes</h3><ul class="sx-li"><li>1. Keep B\'s study-night scene</li><li>2. Make the drink bigger, borrowed from A</li><li>3. Add a student offer</li><li>4. Shoot real students, not AI people</li></ul></div>' +
+      '<div class="sx-card"><h3>Next experiment</h3><ul class="sx-li"><li><b>Test</b>&nbsp;New cut C vs B</li><li><b>Panel</b>&nbsp;200 students, Canada</li><li><b>Then</b>&nbsp;$2,000 paid split test</li><li><b>Unknown</b>&nbsp;Liking an ad ≠ a café visit</li></ul></div></div>' +
+      '<div class="sx-ai" style="margin-top:18px;display:flex;align-items:center;gap:24px"><div style="flex:1"><h3 style="margin:0 0 6px">Envision</h3><p style="font-size:24px;font-weight:700">Solaris finds the gap. Envision\'s creative strategists close it.</p></div><button class="sx-btn big" style="background:#F5F1E8;color:#151515;border-color:#F5F1E8" data-toast="Request sent. An Envision creative strategist will be in touch.">Book an Envision strategist</button></div>'; },
+
+    in: function () { function row(n, col, d, st) { return '<div class="sx-card sx-int"><div class="sx-logo" style="background:' + col + '">' + n[0] + '</div><div style="flex:1"><b style="font-size:19px">' + n + '</b><div style="color:#6B665E;font-size:15px">' + d + '</div></div>' + st + '</div>'; }
+      return ph('Integrations', 'What works in this demo today, and what is on the roadmap.') + '<div class="sx-g c2">' +
+      row('Solaris research engine', '#151515', 'Trend scoring with sources (sample data)', IM) + row('Share link and QR code', '#5F4330', 'Recruit students directly', IM) +
+      row('Prolific', '#E5484D', 'Verified participants by age and student status', PL) + row('Meta Ads', '#1877F2', 'Instagram and Facebook experiments', PL) +
+      row('TikTok Ads', '#151515', 'Short-form creative tests', PL) + row('LinkedIn Ads', '#0A66C2', 'B2B experiments', PL) +
+      row('Brandwatch', '#7A3FC2', 'Social listening data', PL) + row('Google Trends', '#4285F4', 'Search interest (API access is limited)', PL) + '</div>'; }
+  };
+  var cur = 'ov', sx = document.getElementById('sx');
+  function toast(t) { var d = document.createElement('div'); d.className = 'sx-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+  function runLive() {
+    var dots = document.getElementById('sxDots'); if (!dots) return;
+    var N = 184, h = ''; for (var i = 0; i < N; i++) h += '<span></span>'; dots.innerHTML = h;
+    var seed = 3; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var ord = []; for (i = 0; i < N; i++) ord.push(i < 125 ? 'b' : 'a');
+    for (i = N - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+    var n = 0, cnt = document.getElementById('sxCnt'), sp = dots.children, feed = document.getElementById('sxFeed');
+    (function tick() { var s = Math.min(N - n, 5 + Math.floor(rnd() * 4)); while (s--) { sp[n].className = ord[n]; n++; } cnt.textContent = n; if (n < N) later(tick, 40); else { var b = document.createElement('div'); b.style.border = '0'; b.innerHTML = '<button class="sx-btn big" data-go="an" style="width:100%;margin-top:6px">View results →</button>'; feed.appendChild(b); } })();
+    [['b', 'Example: that is my exam week.'], ['a', 'Example: A looks more premium.'], ['b', 'Example: I would go with friends.'], ['b', 'Example: B feels made for students.']].forEach(function (q, i) { later(function () { var d = document.createElement('div'); d.innerHTML = '<b class="' + q[0] + '">' + q[0].toUpperCase() + '</b>' + q[1]; feed.insertBefore(d, feed.firstChild); }, 200 + i * 280); });
+  }
+  function go(id) {
+    timers.forEach(clearTimeout); timers = [];
+    if (id !== 'at') launched = false;
+    cur = id;
+    document.getElementById('sxNav').innerHTML = PAGES.map(function (p, i) { return (i === 6 ? '<div class="sx-sep"></div>' : '') + '<a class="' + (p[0] === id ? 'on' : '') + '" data-go="' + p[0] + '">' + I[p[0]] + p[1] + '</a>'; }).join('');
+    var name = PAGES.filter(function (p) { return p[0] === id; })[0][1];
+    document.getElementById('sxCrumb').innerHTML = 'Northstar Coffee / Cold Brew / <b>' + name + '</b>';
+    var body = document.getElementById('sxBody'); body.innerHTML = R[id](); body.scrollTop = 0;
+    if (id === 'at' && launched) runLive();
+    history.replaceState(null, '', '#app/' + id);
+  }
+  sx.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]'); if (t) { go(t.dataset.go); return; }
+    t = e.target.closest('[data-toast]'); if (t) { toast(t.dataset.toast); return; }
+    if (e.target.id === 'sxLaunch') { launched = true; go('at'); return; }
+    if (e.target.id === 'sxCopy') { toast('Link copied'); return; }
+    if (e.target.closest('#sxDrop')) toast('Upload is a mockup in this demo. Two concepts are already uploaded.');
+  });
+  var ORDER = PAGES.map(function (p) { return p[0]; });
+  function open(id) { sx.hidden = false; document.body.style.overflow = 'hidden'; go(id || 'ov'); }
+  document.getElementById('dmOpen').onclick = function () { open('ov'); };
+  document.getElementById('sxExit').onclick = function () { timers.forEach(clearTimeout); sx.hidden = true; document.body.style.overflow = ''; history.replaceState(null, '', location.pathname); };
+  document.addEventListener('keydown', function (e) {
+    if (sx.hidden) return;
+    var i = ORDER.indexOf(cur);
+    if (e.key === 'ArrowRight') { if (cur === 'at' && !launched) { launched = true; go('at'); } else go(ORDER[Math.min(i + 1, 5)]); }
+    if (e.key === 'ArrowLeft') go(ORDER[Math.max(i - 1, 0)]);
+  });
+  [A, B, QR].forEach(function (u) { new Image().src = u; });
+  var m = location.hash.match(/^#(?:app|demo)(?:\/(\w+))?/); if (m) open(R[m[1]] ? m[1] : 'ov');
+})();
+</script>
+<!-- ===================== END ENVISION DEMO MODE ===================== -->
+
 </body>
 </html>
