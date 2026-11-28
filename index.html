@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>TrendDesk Demo</title>
+<style>
+  /* Minimalism & Swiss Style. Light and dark are both first-class.
+     Text pairs are chosen for WCAG AAA (7:1) body contrast; #808080 is used for rules and graphics only. */
+  :root {
+    --bg: #F5F1E8;          /* beige page */
+    --card: #FFFFFF;        /* white surface */
+    --raised: #FAF7F0;
+    --hover: #ECE6D8;
+    --line: #D8D1C3;        /* hairlines, gridlines */
+    --rule: #808080;        /* grey: input and button borders, axes */
+    --ink: #151515;         /* off-black, never #000 */
+    --ink-2: #4A4A4A;       /* secondary text (7.4:1 on beige) */
+    --signal: #151515;      /* main data series */
+    --s2: #5E5E5E;
+    --s3: #B38B6D;          /* taupe */
+    --on-signal: #FFFFFF;
+    --on-s2: #FFFFFF;
+    --on-s3: #151515;
+    --accent: #5F4330;      /* deep taupe: links, focus, selected */
+    --flag: #8F2A1D;        /* low confidence, errors */
+    --btn-bg: #151515;
+    --btn-fg: #FFFFFF;
+    --head-bg: #151515;
+    --head-fg: #F5F1E8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, .06);
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --t: 200ms ease-out;
+    --banner-h: 40px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212; --card: #1A1A1A; --raised: #222222; --hover: #2A2A2A; --line: #333333; --rule: #8A8A8A;
+      --ink: #F5F1E8; --ink-2: #C2BCB0; --signal: #F5F1E8; --s2: #8F8F8F; --s3: #B38B6D;
+      --on-signal: #121212; --on-s2: #121212; --on-s3: #121212;
+      --accent: #D9B79B; --flag: #F0A08F;
+      --btn-bg: #F5F1E8; --btn-fg: #121212; --head-bg: #0B0B0B; --head-fg: #F5F1E8;
+      --shadow: 0 2px 12px rgba(0, 0, 0, .3);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .tag12 { font-size: 12px; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; margin: 0; }
+
+  /* Motion: fade + rise on entry, 420ms, 80ms stagger. Reduced motion gets none. */
+  @media (prefers-reduced-motion: no-preference) {
+    body { animation: fade 200ms ease-out; }
+    .rise { animation: rise 420ms ease-out both; animation-delay: calc(var(--i, 0) * 80ms); }
+  }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* Persistent banner */
+  .banner {
+    position: sticky; top: 0; z-index: 100; background: var(--card); color: var(--ink);
+    border-bottom: 1px solid var(--rule); min-height: var(--banner-h); padding: 8px 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; text-align: center; line-height: 1.4;
+  }
+
+  /* Navigation bar */
+  header.top { background: var(--head-bg); color: var(--head-fg); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 16px; padding-bottom: 16px; }
+  .brand { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { border: 1px solid currentColor; padding: 4px 8px; font: 500 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--head-fg); }
+
+  main.wrap { padding-top: clamp(48px, 6vw, 96px); padding-bottom: 64px; }
+  main > section { margin-bottom: clamp(64px, 8vw, 128px); }
+
+  /* Hero: split screen, text left, visual right */
+  .hero { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .hero-h { margin: 16px 0 24px; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05; font-weight: 700; letter-spacing: -.03em; max-width: 14em; }
+  .lede { margin: 0 0 32px; max-width: 60ch; color: var(--ink-2); }
+  .hero-viz { margin: 0; background: var(--card); border: 1px solid var(--line); padding: 24px; box-shadow: var(--shadow); }
+  .hero-viz svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .hero-viz figcaption { margin-top: 16px; color: var(--ink-2); font: 14px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+
+  /* Ask */
+  .ask label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 8px; }
+  .ask .row { display: flex; gap: 16px; }
+  .ask input[type=text] {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 16px; min-height: 48px;
+    border: 1px solid var(--rule); border-radius: 0; background: var(--card); color: var(--ink);
+  }
+  .ask input[type=text]::placeholder { color: var(--ink-2); opacity: 1; }
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    min-height: 44px; padding: 8px 16px; border-radius: 0; font-weight: 500; font-size: 14px;
+    border: 1.5px solid var(--rule); background: transparent; color: var(--ink);
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background-color var(--t), border-color var(--t), box-shadow var(--t);
+  }
+  .btn:hover { background: var(--hover); border-color: var(--ink); }
+  .btn.primary { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); font-weight: 600; font-size: 16px; padding: 8px 32px; min-height: 48px; }
+  .btn.primary:hover { background: color-mix(in srgb, var(--btn-bg) 92%, #000); border-color: var(--btn-bg); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+  .btn.primary:active { transform: translateY(1px); box-shadow: none; }
+
+  /* Examples: 12-column feel, label left, list right */
+  .examples { display: grid; grid-template-columns: 3fr 9fr; gap: 32px; align-items: start; }
+  .examples h2 { padding-top: 16px; }
+  .examples ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .ex {
+    display: grid; grid-template-columns: 40px 1fr; gap: 8px; width: 100%; min-height: 44px; text-align: left; background: transparent;
+    border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: 16px 0; color: var(--ink); font-size: 16px; line-height: 1.5;
+    transition: color var(--t), background-color var(--t), padding var(--t);
+  }
+  .ex:hover { background: var(--hover); padding-left: 8px; }
+  .ex[aria-pressed=true] { color: var(--accent); font-weight: 600; }
+  .ex .n { font: 500 14px/1.6 var(--mono); color: var(--ink-2); }
+  .ex[aria-pressed=true] .n { color: var(--accent); }
+
+  /* Results */
+  #results { scroll-margin-top: calc(var(--banner-h) + 24px); }
+  #results:focus { outline: none; }
+  .empty, .nomatch { background: var(--card); border: 1px solid var(--line); padding: 32px; box-shadow: var(--shadow); display: grid; grid-template-columns: 48px 1fr; gap: 8px 24px; align-items: start; max-width: 760px; }
+  .empty svg, .nomatch svg { grid-row: 1 / span 3; color: var(--ink-2); }
+  .empty p, .nomatch p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+  .empty strong, .nomatch h2 { color: var(--ink); font-size: 24px; line-height: 1.2; font-weight: 700; margin: 0; letter-spacing: -.01em; display: block; }
+  .empty .btn, .nomatch .btn { margin-top: 16px; justify-self: start; }
+  .echo { margin: 0 0 16px; }
+  .headline { font-size: 2.25rem; line-height: 1.15; margin: 0 0 clamp(48px, 6vw, 96px); font-weight: 700; letter-spacing: -.025em; outline: none; max-width: 26em; }
+
+  .chart-card { background: var(--card); border: 1px solid var(--line); border-radius: 0; padding: 32px; margin-bottom: 32px; box-shadow: var(--shadow); transition: box-shadow var(--t); }
+  .chart-card:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, .1); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .chart-card h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+  .chart-card .sub { margin: 8px 0 24px; color: var(--ink-2); font: 14px/1.5 var(--mono); }
+  .flag { color: var(--flag); font: 600 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; padding-top: 8px; }
+
+  .chartwrap { position: relative; }
+  .chartwrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chartwrap svg[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .pt { cursor: pointer; outline: none; }
+  .pt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .tip {
+    position: absolute; z-index: 5; pointer-events: none; background: var(--card); border: 1px solid var(--rule); border-radius: 0;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .16); padding: 8px 16px; font-size: 14px; line-height: 1.5; white-space: nowrap; min-width: 200px;
+  }
+  .tip[hidden] { display: none; }
+  .tip-h { font: 600 14px/1.5 var(--mono); color: var(--ink-2); margin-bottom: 4px; }
+  .tip .r { display: flex; align-items: center; gap: 8px; }
+  .tip .r i { display: block; width: 12px; height: 2px; flex: none; }
+  .tip .r .v { margin-left: auto; padding-left: 24px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tip-s { font: 14px/1.5 var(--mono); color: var(--ink-2); margin-top: 4px; }
+  .tip .r + .tip-s, .tip-h + .tip-s { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .tip-f { font: 600 14px/1.5 var(--mono); color: var(--flag); }
+
+  .source { margin: 24px 0; color: var(--ink-2); font: 14px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em; max-width: 90ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; border-top: 1px solid var(--line); padding-top: 24px; }
+  .conf { display: inline-flex; align-items: center; gap: 8px; padding-left: 16px; border-left: 1px solid var(--line); font-family: var(--mono); color: var(--ink-2); font-weight: 400; }
+  .conf.low { color: var(--flag); }
+  .meter { display: inline-flex; gap: 3px; }
+  .meter i { display: block; width: 6px; height: 12px; background: var(--line); }
+  .meter i.on { background: var(--ink); }
+  .meter.low i.on { background: var(--flag); }
+  .datatable { margin-top: 24px; overflow-x: auto; }
+  .datatable[hidden] { display: none; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-family: var(--sans); font-weight: 600; padding-bottom: 8px; color: var(--ink-2); }
+  th, td { padding: 8px 16px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--ink-2); font-weight: 600; }
+  tbody th { font-weight: 400; }
+
+  /* Skeleton: shimmer, matching component sizes */
+  .skel i { display: block; position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); }
+  .skel i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--hover), transparent); transform: translateX(-100%); }
+  @media (prefers-reduced-motion: no-preference) { .skel i::after { animation: shimmer 1.4s ease-in-out infinite; } }
+  @keyframes shimmer { to { transform: translateX(100%); } }
+  .skel .k1 { width: 64px; height: 12px; margin-bottom: 16px; }
+  .skel .k2 { width: min(720px, 80%); height: 36px; margin-bottom: 8px; }
+  .skel .k3 { width: min(460px, 50%); height: 36px; margin-bottom: 64px; }
+  .skel .k4 { height: 240px; margin-bottom: 32px; }
+  .skel .k5 { height: 320px; }
+  .fine { color: var(--ink-2); font-size: 14px; max-width: 72ch; margin: 0 0 8px; }
+
+  /* Source weighting */
+  .weights { display: grid; grid-template-columns: 5fr 7fr; column-gap: 64px; align-items: start; }
+  .weights.solo { grid-template-columns: minmax(0, 520px); }
+  .weights > .source { grid-column: 1 / -1; margin-bottom: 0; }
+  .weights .tag12 { margin-bottom: 8px; }
+  .wsliders { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
+  .wrows { padding-top: 8px; }
+  .wslide { display: block; }
+  .wslide .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 500; }
+  .wslide .top .wv { font-family: var(--mono); font-weight: 600; }
+  input[type=range] { font: inherit; color: var(--ink); -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--rule); }
+  input[type=range]::-moz-range-track { height: 2px; background: var(--rule); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 20px; margin-top: -9px; border-radius: 0; background: var(--ink); border: 0; }
+  input[type=range]::-moz-range-thumb { width: 12px; height: 20px; border-radius: 0; background: var(--ink); border: 0; }
+  input[type=range]:focus-visible { outline-offset: 0; }
+  .wrow { display: grid; grid-template-columns: 200px 1fr 64px; gap: 16px; align-items: center; min-height: 40px; font-size: 14px; }
+  .wrow .nm { color: var(--ink); }
+  .wtrack { border-left: 1px solid var(--rule); padding: 8px 0; }
+  .wbar { display: block; height: 12px; background: var(--s2); transition: width 150ms ease-out; }
+  .wbar.top { background: var(--signal); }
+  .wrow .pc { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Cost estimator */
+  #cost { scroll-margin-top: 64px; }
+  .cost h2 { margin: 0 0 16px; }
+  .cost-card { background: var(--card); border: 1px solid var(--line); border-radius: 0; box-shadow: var(--shadow); padding: 32px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px 64px; align-items: start; }
+  .cost-in { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+  .fld { display: block; font: 500 14px/1.5 var(--sans); color: var(--ink); }
+  .fld .hint { display: block; color: var(--ink-2); font: 12px/1.4 var(--mono); }
+  .fld input { display: block; width: 100%; margin-top: 8px; min-height: 44px; padding: 8px 16px; font: 16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 0; }
+  .fld input[aria-invalid=true] { border-color: var(--flag); }
+  .err { display: block; margin-top: 4px; color: var(--flag); font: 12px/1.4 var(--mono); }
+  .err[hidden] { display: none; }
+  .cost-total { font: 700 2.25rem/1.2 var(--mono); letter-spacing: -.03em; color: var(--ink); margin-top: 8px; }
+  .cost-unit { font: 14px/1.5 var(--mono); color: var(--ink-2); }
+  .cost-bar { display: flex; gap: 2px; height: 8px; margin: 16px 0 8px; overflow: hidden; background: var(--line); }
+  .cost-bar i { display: block; height: 100%; transition: width 150ms ease-out; }
+  .cost-break td, .cost-break th { padding: 8px 8px 8px 0; }
+  .cost-break td.l, .cost-break th.l { text-align: left; }
+  .cost-break td.f { color: var(--ink-2); }
+  .cost-break .sw { display: inline-block; width: 10px; height: 10px; margin-right: 8px; }
+  .cost-break tfoot td, .cost-break tfoot th { border-bottom: 0; font-weight: 600; }
+  .cost-month { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 14px; }
+  .cost-month .mono { font-size: 24px; font-weight: 700; }
+  .cost-btns { margin-top: 24px; }
+  .cost-note { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; max-width: 72ch; }
+  .cost-inline { margin: 16px 0 0; color: var(--ink-2); font-size: 14px; }
+  .cost-inline .mono { color: var(--ink); font-weight: 600; }
+
+  /* Selected-point detail (Example 1) */
+  .detail { border-top: 1px solid var(--line); padding-top: 24px; margin: 24px 0; }
+  .dtitle { margin: 8px 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  .dsum { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; max-width: 80ch; }
+  .dwrap { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 0; }
+  .dwrap table { font-size: 14px; }
+  .dwrap thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .dwrap td.l, .dwrap th.l { text-align: left; font-family: var(--sans); }
+  .dwrap tfoot td, .dwrap tfoot th { font-weight: 600; border-top: 1px solid var(--rule); border-bottom: 0; }
+  .dwrap tr.lowrow td { background: color-mix(in srgb, var(--flag) 8%, transparent); }
+  .lc { color: var(--flag); font: 600 12px/1.2 var(--mono); letter-spacing: .04em; white-space: nowrap; }
+  .rs { display: block; color: var(--ink-2); font: 12px/1.4 var(--sans); margin-top: 2px; }
+  .wnote { margin: 0 0 16px; color: var(--flag); font-size: 14px; }
+  .wnote[hidden] { display: none; }
+
+  /* Sources drawer: overlay 200, modal 300 */
+  .backdrop { position: fixed; left: 0; right: 0; bottom: 0; top: var(--banner-h); background: rgba(0, 0, 0, .4); z-index: 200; }
+  .backdrop[hidden], .drawer[hidden] { display: none; }
+  .drawer {
+    position: fixed; right: 0; bottom: 0; top: var(--banner-h); width: min(400px, 100vw); z-index: 300;
+    background: var(--card); border-left: 1px solid var(--rule); display: flex; flex-direction: column;
+  }
+  @media (prefers-reduced-motion: no-preference) { .drawer { animation: slide 250ms ease-out; } }
+  @keyframes slide { from { transform: translateX(100%); } to { transform: none; } }
+  .drawer header { display: flex; align-items: flex-start; gap: 16px; padding: 24px; border-bottom: 1px solid var(--line); }
+  .drawer header h2 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; flex: 1; }
+  .drawer header .kicker { display: block; margin-bottom: 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; }
+  .drawer .body { padding: 24px; overflow-y: auto; font-size: 14px; }
+  .drawer h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; margin: 32px 0 16px; line-height: 1.2; }
+  .drawer h3:first-child { margin-top: 0; }
+  .drawer p { margin: 0; }
+  .confbox { background: var(--raised); border: 1px solid var(--line); padding: 16px; }
+  .confbox .lvl { display: flex; align-items: center; gap: 16px; font-size: 16px; font-weight: 600; }
+  .confbox .lvl.low { color: var(--flag); }
+  .confbox .meter i { width: 8px; height: 16px; }
+  .confbox p { margin-top: 8px; color: var(--ink); }
+  .confbox ul { margin: 8px 0 0; padding: 0; list-style: none; color: var(--ink-2); }
+  .confbox li { padding-left: 16px; text-indent: -16px; }
+  .confbox li::before { content: "- "; display: inline-block; width: 16px; text-indent: 0; }
+  .src { border: 1px solid var(--line); padding: 16px; margin: 0 0 16px; transition: border-color var(--t), box-shadow var(--t); }
+  .src:hover { box-shadow: var(--shadow); }
+  .src.hl { border-color: var(--ink); border-width: 1.5px; }
+  .src .st { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .src b { font-weight: 700; font-size: 16px; }
+  .src .k { display: block; margin: 4px 0 8px; color: var(--ink-2); }
+  .src .m { display: flex; gap: 24px; font: 14px/1.5 var(--mono); color: var(--ink); }
+  .src .m span em { font-style: normal; color: var(--ink-2); margin-right: 8px; }
+  .src .wb { height: 2px; background: var(--line); margin: 8px 0; }
+  .src .wb i { display: block; height: 2px; background: var(--ink); transition: width 150ms ease-out; }
+  .src p { color: var(--ink-2); margin-top: 8px; }
+  .drawer .fine { margin-top: 32px; }
+
+  @media (max-width: 768px) {
+    .hero, .examples { grid-template-columns: 1fr; }
+    .examples h2 { padding-top: 0; }
+    .weights { grid-template-columns: 1fr; }
+    .ask .row { flex-direction: column; }
+    .chart-card { padding: 16px; }
+    .chartwrap { overflow-x: auto; }
+    .chartwrap svg { min-width: 640px; }
+    .headline { font-size: 1.5rem; }
+    .cost-in { grid-template-columns: 1fr; }
+    .wrow { grid-template-columns: 112px 1fr 56px; }
+    .cost-card { grid-template-columns: 1fr; padding: 16px; }
+    .empty, .nomatch { grid-template-columns: 1fr; }
+    .empty svg, .nomatch svg { grid-row: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner" role="region" aria-label="Demo notice">Demo with sample data. Not real statistics.</div>
+
+<header class="top">
+  <div class="wrap">
+    <p class="brand" id="toolName">TrendDesk</p>
+    <div class="chips" aria-label="Status">
+      <span class="chip">Internal</span>
+      <span class="chip">Illustrative data</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="heroH">
+    <div>
+      <p class="tag12 rise" style="--i:0">Social trend analytics</p>
+      <h1 class="hero-h rise" style="--i:1" id="heroH">Ask a question about social trends.</h1>
+      <p class="lede rise" style="--i:2">You get one finding, the charts behind it, and the sources and confidence for every number. All data here is sample data.</p>
+      <form class="ask rise" style="--i:3" id="askForm" role="search" autocomplete="off">
+        <label for="q">Your question</label>
+        <div class="row">
+          <input type="text" id="q" name="q" placeholder="e.g. Which content formats perform best for Topic X?">
+          <button class="btn primary" type="submit">Analyze</button>
+        </div>
+        <p class="cost-inline">Estimated cost of this analysis: <span class="mono" id="cInline">$23.67</span> · assumptions, not real prices · <a href="#cost">see breakdown</a></p>
+      </form>
+    </div>
+    <figure class="hero-viz rise" style="--i:2">
+      <div id="heroViz"></div>
+      <figcaption>Sample: engagement index by platform (illustrative data)</figcaption>
+    </figure>
+  </section>
+
+  <section class="examples" aria-labelledby="exh">
+    <h2 class="tag12" id="exh">Try an example</h2>
+    <ul id="exList"></ul>
+  </section>
+
+  <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+  <section id="results" tabindex="-1" aria-label="Analysis results">
+    <div class="empty">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6v36h36"/><path d="M12 32l9-10 7 6 12-16"/></svg>
+      <strong>No analysis yet</strong>
+      <p>Pick an example or type your own question. This prototype only holds sample data for the three example topics, and every platform, topic and number in it is made up.</p>
+      <button class="btn" type="button" id="emptyRun">Run example 1</button>
+    </div>
+  </section>
+
+  <section class="cost" id="cost" aria-labelledby="costh">
+    <h2 class="tag12" id="costh">Cost estimator</h2>
+    <div class="cost-card">
+      <div>
+        <div class="cost-in" id="costFields"></div>
+        <div class="cost-btns"><button type="button" class="btn" id="costReset">Reset assumptions</button></div>
+      </div>
+      <div class="cost-out" role="group" aria-labelledby="costOutH">
+        <p class="tag12" id="costOutH">Estimated cost per analysis</p>
+        <div class="cost-total" id="cTotal">$23.67</div>
+        <div class="cost-unit">per analysis · based on the assumptions, not real prices</div>
+        <div class="cost-bar" id="cBar" role="img" aria-label="Cost split"></div>
+        <table class="cost-break">
+          <caption class="sr-only">Cost breakdown per analysis</caption>
+          <thead><tr><th scope="col" class="l">Part</th><th scope="col" class="l">Calculation</th><th scope="col">Cost</th><th scope="col">Share</th></tr></thead>
+          <tbody id="cRows"></tbody>
+        </table>
+        <div class="cost-month"><span id="cMonthLabel">Monthly total</span><span class="mono" id="cMonth">$946.67</span></div>
+      </div>
+      <p class="cost-note">Every input is a placeholder assumption, not a real price. Edit any of them and the estimate updates straight away. It is shown before you run an analysis and does not change the sample data.</p>
+    </div>
+    <div class="sr-only" id="cLive" role="status" aria-live="polite"></div>
+  </section>
+
+  <p class="fine">All platforms, topics, sources and figures in this prototype are fictional placeholders (Platform A, Topic X, and so on). Nothing here describes a real company, product or market.</p>
+  <p class="fine">Internal prototype. Fictional data. No personal data is collected.</p>
+</main>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle" hidden>
+  <header>
+    <h2 id="drTitle"><span class="kicker">Sources &amp; confidence</span><span id="drChart"></span></h2>
+    <button class="btn" id="drClose" type="button" aria-label="Close sources panel">Close</button>
+  </header>
+  <div class="body" id="drBody"></div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOOL_NAME = 'TrendDesk';           // placeholder name: change here
+  document.getElementById('toolName').textContent = TOOL_NAME;
+  document.title = TOOL_NAME + ' Demo';
+
+  /* ---------- Entity colours (colour follows the entity, never its rank; max 3 series colours) ---------- */
+  var C = { A: 'var(--signal)', B: 'var(--s2)', C: 'var(--s3)', OTHER: 'var(--s3)' };
+  var FMT = { f1: 'var(--signal)', f2: 'var(--s2)' };
+  var DASH = { A: '', B: '9 6', C: '2 6' };
+
+  /* ---------- Fictional sample data ---------- */
+  var months = []; for (var m = 1; m <= 12; m++) months.push('M' + m);
+  var weeks = []; for (var w = 1; w <= 8; w++) weeks.push('W' + w);
+
+  /* ---------- Fictional sentiment items for Example 1 (generated once, deterministic) ---------- */
+  var SOURCES = [
+    { id: 'S1', name: 'News Outlet 1',   kind: 'News',       cred: 0.90, p: 0.14, profile: 'news' },
+    { id: 'S2', name: 'News Outlet 2',   kind: 'News',       cred: 0.80, p: 0.12, profile: 'news' },
+    { id: 'S3', name: 'Newsletter 1',    kind: 'Newsletter', cred: 0.70, p: 0.08, profile: 'news' },
+    { id: 'S4', name: 'Review Site 1',   kind: 'Reviews',    cred: 0.60, p: 0.08, profile: 'mid' },
+    { id: 'S5', name: 'Blog 1',          kind: 'Blog',       cred: 0.50, p: 0.10, profile: 'mid' },
+    { id: 'S6', name: 'Platform A feed', kind: 'Social',     cred: 0.45, p: 0.18, profile: 'feedA' },
+    { id: 'S7', name: 'Platform B feed', kind: 'Social',     cred: 0.30, p: 0.18, profile: 'hype' },
+    { id: 'S8', name: 'Forum 1',         kind: 'Forum',      cred: 0.35, p: 0.12, profile: 'hype' }
+  ];
+  var ITEM_THEMES = ['customer service', 'Product Y quality', 'pricing', 'brand refresh rumour', 'delivery times', 'Product Z launch'];
+  // Trusted outlets drift up slowly; low-credibility, high-engagement feeds are hypey, so the weights visibly matter.
+  var PROFILES = {
+    news:  { base: function (t) { return 8 + 0.5 * t; },   noise: 10, eng: [0.20, 0.30], conf: [0.70, 0.28] },
+    mid:   { base: function (t) { return 2 + 1.5 * t; },     noise: 16, eng: [0.25, 0.40], conf: [0.55, 0.40] },
+    feedA: { base: function (t) { return -5 + 3 * t; },    noise: 20, eng: [0.30, 0.50], conf: [0.45, 0.50] },
+    hype:  { base: function (t) { return -20 + 7 * t; },    noise: 22, eng: [0.40, 0.60], conf: [0.35, 0.50] }
+  };
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function buildItems() {
+    var r = rng(4217), items = [], k = 0;
+    for (var t = 1; t <= 12; t++) {
+      var cnt = 3 + Math.floor(r() * 3);
+      for (var j = 0; j < cnt; j++) {
+        var roll = r(), acc = 0, src = SOURCES[SOURCES.length - 1];
+        for (var si = 0; si < SOURCES.length; si++) { acc += SOURCES[si].p; if (roll < acc) { src = SOURCES[si]; break; } }
+        var pr = PROFILES[src.profile];
+        var sent = Math.max(-100, Math.min(100, Math.round(pr.base(t) + (r() * 2 - 1) * pr.noise)));
+        var eng = Math.round((pr.eng[0] + r() * pr.eng[1]) * 100) / 100;
+        var conf = Math.round((pr.conf[0] + r() * pr.conf[1]) * 100) / 100;
+        var theme = ITEM_THEMES[Math.floor(r() * ITEM_THEMES.length)];
+        var reason = [];
+        if (src.cred < 0.4) reason.push('Source credibility ' + src.cred.toFixed(2) + ' (below 0.40)');
+        if (conf < 0.6) reason.push('Classifier certainty ' + Math.round(conf * 100) + '% (below 60%)');
+        k++;
+        items.push({
+          id: 'I' + (k < 10 ? '0' : '') + k, week: t, src: src, sent: sent, eng: eng, conf: conf,
+          title: 'Client X ' + theme + ' (' + (sent > 20 ? 'positive' : sent < -20 ? 'negative' : 'mixed') + ')',
+          lowConf: reason.length > 0, reason: reason.join('; ')
+        });
+      }
+    }
+    return items;
+  }
+  var ITEMS = buildItems();
+  var WEEKS12 = []; for (var wk = 1; wk <= 12; wk++) WEEKS12.push('W' + wk);
+
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function sgn(v, d) {
+    var f = Math.pow(10, d), r = Math.round(Math.abs(v) * f) / f;
+    return r === 0 ? '0' : (v < 0 ? '−' : '+') + r.toFixed(d);
+  }
+
+  // Trend point t = weighted mean sentiment of items from the trailing 4 weeks (t-3..t).
+  // item weight = credibility*share_c + recency*share_r + engagement*share_e, with shares = slider / sum of sliders.
+  // contribution = (item weight / sum of weights) * sentiment, so contributions add up to the point value exactly.
+  function computeTrend(wts, items) {
+    var sum = wts.cred + wts.rec + wts.eng, eq = sum === 0;
+    var sh = eq ? { c: 0, r: 0, e: 0 } : { c: wts.cred / sum, r: wts.rec / sum, e: wts.eng / sum };
+    var pts = [];
+    for (var t = 1; t <= 12; t++) {
+      var rows = [], sw = 0;
+      items.forEach(function (it) {
+        if (it.week > t || it.week < t - 3) return;
+        var rec = 1 - (t - it.week) / 4;
+        var w = eq ? 1 : sh.c * it.src.cred + sh.r * rec + sh.e * it.eng;
+        rows.push({ it: it, w: w, rec: rec }); sw += w;
+      });
+      var wv = 0, low = 0, sm = 0, lowCount = 0;
+      rows.forEach(function (r) {
+        r.share = r.w / sw; r.contrib = r.share * r.it.sent;
+        wv += r.contrib; sm += r.it.sent;
+        if (r.it.lowConf) { low += r.share; lowCount++; }
+      });
+      pts.push({ week: t, n: rows.length, weighted: wv, unweighted: sm / rows.length, lowShare: low, lowCount: lowCount, flagged: rows.length < 6 || low >= 0.3, rows: rows });
+    }
+    return { points: pts, eq: eq, shares: sh };
+  }
+
+  var QUERIES = [
+    {
+      id: 'q1',
+      question: 'We announce our rebrand in three weeks. How is the market talking about us, and is the trend moving the right way?',
+      keywords: ['rebrand', 'talking about us', 'about us', 'right way', 'sentiment', 'announce', 'moving the right'],
+      build: buildRebrand,
+      headline: function () { return rebrandHeadline(computeTrend(WT, ITEMS)); },
+      charts: [
+        {
+          id: 'weighted-sentiment-trend', type: 'line',
+          title: 'Market sentiment about Client X: weighted trend',
+          subtitle: 'Net sentiment, −100 to +100, 4-week window. ? marks a low-confidence point',
+          catLabel: 'Week', catAxis: 'Week of sample period', unit: 'score',
+          fmt: function (v) { return sgn(v, 1); }, axisFmt: function (v) { return sgn(v, 0); },
+          categories: WEEKS12,
+          series: [
+            { name: 'Weighted', color: C.A, dash: DASH.A, values: [] },
+            { name: 'Unweighted', color: C.B, dash: DASH.B, values: [] }
+          ],
+          source: 'Source: Demo sample data (fictional). ' + ITEMS.length + ' fictional items from 8 fictional sources, Weeks 1–12.',
+          confidence: {
+            level: 2, label: 'Medium',
+            summary: 'The direction is visible, but the level depends on how you weight sources. Some items are flagged as low confidence.',
+            factors: ['Items from sources rated below 0.40 credibility are flagged', 'Items where the sentiment classifier was under 60% certain are flagged', 'Early weeks have fewer than 6 items, so those points are thin']
+          },
+          sources: SOURCES.map(function (s) {
+            return { name: s.name, kind: s.kind + ' · credibility ' + s.cred.toFixed(2), detail: 'Fictional source. ' + (s.cred < 0.4 ? 'Below the 0.40 credibility line, so every item from it is flagged low confidence.' : 'Items are flagged only if the classifier was under 60% certain.') };
+          }),
+          method: 'Each point averages the sentiment of items from the trailing 4 weeks. Every item gets a weight from the three sliders, and its contribution is its share of the total weight times its sentiment. Contributions add up to the point value.',
+          caveat: 'Item sentiment, credibility and engagement are invented. A ? point has fewer than 6 items, or 30% or more of its weight comes from low-confidence items.'
+        },
+        {
+          id: 'weight-share-by-source', type: 'hbar',
+          title: 'Weight share by source',
+          subtitle: 'Percent of the selected week’s total weight',
+          catLabel: 'Source', unit: '%',
+          fmt: function (v) { return v.toFixed(1) + '%'; }, axisFmt: function (v) { return v + '%'; },
+          categories: [],
+          series: [{ name: 'Share of weight', color: C.A, values: [] }],
+          source: 'Source: Demo sample data (fictional). Same items as the trend chart, recalculated with the current weights.',
+          confidence: {
+            level: 2, label: 'Medium',
+            summary: 'This is an arithmetic breakdown of the chart above, so it is only as reliable as the item data.',
+            factors: ['Shares are exact for the fictional items', 'Changes when you move the weight sliders or select another week', '? marks sources rated below 0.40 credibility']
+          },
+          sources: SOURCES.map(function (s) {
+            return { name: s.name, kind: s.kind + ' · credibility ' + s.cred.toFixed(2), detail: 'Fictional source used in the trend chart.' };
+          }),
+          method: 'Share = sum of item weights for the source divided by the total weight in the selected 4-week window.',
+          caveat: 'One source with a large share means the trend leans on it. Check its credibility before trusting the number.'
+        }
+      ]
+    },
+    {
+      id: 'q2',
+      question: 'Which audience segments are driving interest in Topic X?',
+      keywords: ['audience', 'segment', 'age', 'who', 'demographic', 'driving', 'interest', 'generation'],
+      charts: [
+        {
+          id: 'interest-by-age', type: 'hbar',
+          title: 'Topic X interest score by age group',
+          subtitle: 'Score from 0 to 100, higher = more interest',
+          catLabel: 'Age group', unit: 'score', fmt: function (v) { return String(v); }, max: 100,
+          categories: ['Age Group 1 (youngest)', 'Age Group 2', 'Age Group 3', 'Age Group 4', 'Age Group 5 (oldest)'],
+          series: [{ name: 'Interest score', color: C.A, values: [78, 64, 47, 33, 21] }],
+          source: 'Source: Demo sample data (fictional). Panel Survey P2, Month 12.',
+          confidence: {
+            level: 3, label: 'High',
+            summary: 'Every age group has a large fictional sample, and the pattern is consistent across waves.',
+            factors: ['n = 1,800 fictional respondents per age group', 'Same ordering in all three survey waves', 'Standard weighting applied']
+          },
+          sources: [
+            { name: 'Panel Survey P2', kind: 'Consumer panel (n = 9,000)', detail: 'Interest in Topic X on a 0–100 scale, weighted to a fictional population profile.' }
+          ],
+          method: 'Interest score combines stated interest, content saves and follow behaviour into one 0–100 score per respondent, then averages by group.',
+          caveat: 'Age groups are generic placeholders. Interest is self-reported and may differ from actual behaviour.'
+        },
+        {
+          id: 'platform-mix-by-age', type: 'stack',
+          title: 'Where each age group watches Topic X',
+          subtitle: '% of Topic X viewing by platform, within each age group',
+          catLabel: 'Age group', unit: '%', fmt: function (v) { return v + '%'; },
+          categories: ['Age Group 1', 'Age Group 2', 'Age Group 3', 'Age Group 4', 'Age Group 5'],
+          series: [
+            { name: 'Platform A', color: C.A, values: [58, 52, 41, 30, 22] },
+            { name: 'Platform B', color: C.B, values: [22, 30, 38, 46, 52] },
+            { name: 'Platform C', color: C.C, values: [20, 18, 21, 24, 26] }
+          ],
+          source: 'Source: Demo sample data (fictional). Panel Survey P2 and Platform Export A1, Month 12.',
+          confidence: {
+            level: 1, label: 'Low',
+            summary: 'Older age groups have small fictional samples, so their splits could shift noticeably.',
+            factors: ['Age Groups 4 and 5 have n < 300 fictional respondents', 'Platform attribution relies on self-report', 'Margin of error up to ±8 points for the oldest group']
+          },
+          sources: [
+            { name: 'Panel Survey P2', kind: 'Consumer panel (n = 9,000)', detail: 'Self-reported main platform for watching Topic X content. Fictional.' },
+            { name: 'Platform Export A1', kind: 'Platform activity export', detail: 'Used only to sanity-check platform totals. Fictional.' }
+          ],
+          method: 'Each respondent allocates their Topic X viewing across platforms. Allocations are averaged per age group and normalised to 100%.',
+          caveat: 'Treat differences under 5 points as noise, especially for Age Groups 4 and 5.'
+        }
+      ],
+      headline: function (c) {
+        var s = c[0].series[0].values, mix = c[1].series[0].values[0];
+        return 'Age Group 1 shows the highest Topic X interest (score ' + s[0] + ') and ' + mix + '% of its viewing is on Platform A, while interest falls with every older group.';
+      }
+    },
+    {
+      id: 'q3',
+      question: 'Which content formats perform best for Topic X?',
+      keywords: ['format', 'content', 'perform', 'best', 'video', 'post', 'creative'],
+      charts: [
+        {
+          id: 'rate-by-format', type: 'vbar',
+          title: 'Average engagement rate by content format',
+          subtitle: '% of impressions that engage, average of 8 weeks',
+          catLabel: 'Format', unit: '%', fmt: function (v) { return v.toFixed(1) + '%'; }, axisFmt: function (v) { return v + '%'; },
+          categories: ['Format 1', 'Format 2', 'Format 3', 'Format 4'],
+          series: [{ name: 'Engagement rate', color: C.A, values: [6.4, 4.1, 2.9, 1.8] }],
+          source: 'Source: Demo sample data (fictional). Campaign Log K1, Weeks 1–8.',
+          confidence: {
+            level: 2, label: 'Medium',
+            summary: 'Formats 1 and 2 have plenty of data; Formats 3 and 4 ran in fewer campaigns.',
+            factors: ['Formats 1–2: 120+ fictional posts each', 'Formats 3–4: fewer than 40 fictional posts each', 'Campaign mix was not randomised']
+          },
+          sources: [
+            { name: 'Campaign Log K1', kind: 'Internal campaign records', detail: 'Impressions and engagements per post across 8 weeks. Fictional.' }
+          ],
+          method: 'Engagement rate = (reactions + shares + comments) ÷ impressions, averaged over weekly values.',
+          caveat: 'Formats were used on different topics and audiences, so this is correlation, not a controlled test.'
+        },
+        {
+          id: 'weekly-rate', type: 'line',
+          title: 'Weekly engagement rate: Format 1 vs Format 2',
+          subtitle: '% of impressions that engage',
+          catLabel: 'Week', catAxis: 'Week of sample period', unit: '%', fmt: function (v) { return v.toFixed(1) + '%'; }, axisFmt: function (v) { return v + '%'; },
+          categories: weeks,
+          series: [
+            { name: 'Format 1', color: FMT.f1, dash: '', values: [5.6, 5.9, 6.1, 6.3, 6.5, 6.7, 6.8, 7.3] },
+            { name: 'Format 2', color: FMT.f2, dash: '9 6', values: [4.4, 4.3, 4.2, 4.2, 4.0, 4.0, 3.9, 3.8] }
+          ],
+          source: 'Source: Demo sample data (fictional). Campaign Log K1, Weeks 1–8.',
+          confidence: {
+            level: 2, label: 'Medium',
+            summary: 'Direction is clear, but weekly values come from smaller samples and move week to week.',
+            factors: ['About 15 fictional posts per format per week', 'Eight weeks is a short window', 'No seasonality adjustment']
+          },
+          sources: [
+            { name: 'Campaign Log K1', kind: 'Internal campaign records', detail: 'Weekly rollup of engagement per format. Fictional.' }
+          ],
+          method: 'Same definition as the average chart; each point is one week.',
+          caveat: 'A single strong week (Week 8 for Format 1) can exaggerate the visual slope.'
+        },
+        {
+          id: 'cost-index', type: 'hbar',
+          title: 'Relative cost per engagement by format',
+          subtitle: 'Index, Format 1 = 100. Lower is better',
+          catLabel: 'Format', unit: 'index', fmt: function (v) { return String(v); }, max: 300,
+          categories: ['Format 1', 'Format 2', 'Format 3', 'Format 4'],
+          series: [{ name: 'Cost per engagement index', color: C.A, values: [100, 135, 190, 260] }],
+          source: 'Source: Demo sample data (fictional). Campaign Log K1 and Cost Model M1, Weeks 1–8.',
+          confidence: {
+            level: 1, label: 'Low',
+            summary: 'Costs are modelled, not invoiced, so treat this as a rough ranking.',
+            factors: ['Production cost is an allocation estimate', 'Media cost assumed equal across formats', 'Not validated against finance records']
+          },
+          sources: [
+            { name: 'Cost Model M1', kind: 'Internal estimate', detail: 'Allocates fictional production and media cost to each post. Not audited.' },
+            { name: 'Campaign Log K1', kind: 'Internal campaign records', detail: 'Provides the engagement denominator. Fictional.' }
+          ],
+          method: 'Cost per engagement = allocated cost ÷ engagements, then rebased so Format 1 = 100.',
+          caveat: 'Use for ordering only. Index gaps are not precise.'
+        }
+      ],
+      headline: function (c) {
+        var f1 = c[1].series[0].values, f2 = c[1].series[1].values;
+        var gap0 = (f1[0] - f2[0]).toFixed(1), gap1 = (f1[f1.length - 1] - f2[f2.length - 1]).toFixed(1);
+        return 'Format 1 leads on Topic X engagement (' + c[0].series[0].values[0].toFixed(1) + '%) at the lowest relative cost, and its lead over Format 2 widened from ' + gap0 + ' to ' + gap1 + ' points over eight weeks.';
+      }
+    }
+  ];
+
+  /* ---------- Presentation layer (additive: the sample data above is not modified) ---------- */
+  var SIGNAL = 'var(--signal)', S2 = 'var(--s2)', S3 = 'var(--s3)', AMBER = 'var(--flag)', INK = 'var(--ink)', INK2 = 'var(--ink-2)', GRID = 'var(--line)', CARD = 'var(--card)';
+  var MONO = '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+  // Finding-style titles, date ranges and low-confidence points per chart. Fictional.
+  var UI = {
+    'engagement-index':    { finding: 'Platform A engagement is climbing while Platform C weakens', range: 'Months 1–12', flags: [] },
+    'conversation-share':  { finding: 'Platform A carries nearly half of Topic X conversation', range: 'Month 12', flags: [3] },
+    'interest-by-age':     { finding: 'Topic X interest falls with every older age group', range: 'Month 12', flags: [] },
+    'platform-mix-by-age': { finding: 'Older age groups watch less on Platform A', range: 'Month 12', flags: [3, 4] },
+    'rate-by-format':      { finding: 'Format 1 engages more than three times as well as Format 4', range: 'Weeks 1–8', flags: [] },
+    'weekly-rate':         { finding: 'Format 1 is widening its lead over Format 2', range: 'Weeks 1–8', flags: [{ s: 0, i: 7 }] },
+    'cost-index':          { finding: 'Format 1 is also the cheapest way to earn engagement', range: 'Weeks 1–8', flags: [] },
+    // Example 1 is live: findings and flags are rewritten whenever the weights or the selected week change.
+    'weighted-sentiment-trend': { finding: 'Sentiment about Client X', range: 'Weeks 1–12', flags: [] },
+    'weight-share-by-source':   { finding: 'Which sources carry the number', range: 'Selected week', flags: [] }
+  };
+
+  // Per-source sub-scores (0 to 100) and sentiment (-1 to 1), used by the weighting sliders. Fictional.
+  var SRC = {
+    'Platform Export A1':    { cred: 72, rec: 90, eng: 88, sent: 0.34 },
+    'Panel Survey P1':       { cred: 84, rec: 60, eng: 40, sent: 0.21 },
+    'Long-tail Estimate L1': { cred: 38, rec: 55, eng: 30, sent: -0.05 },
+    'Panel Survey P2':       { cred: 82, rec: 70, eng: 45, sent: 0.27 },
+    'Campaign Log K1':       { cred: 66, rec: 85, eng: 74, sent: 0.18 },
+    'Cost Model M1':         { cred: 30, rec: 50, eng: 20, sent: -0.12 }
+  };
+  SOURCES.forEach(function (sc) {
+    var its = ITEMS.filter(function (it) { return it.src === sc; });
+    function avg(f) { return its.length ? its.reduce(function (a, it) { return a + f(it); }, 0) / its.length : 0; }
+    SRC[sc.name] = { cred: Math.round(sc.cred * 100), rec: Math.round(avg(function (it) { return it.week / 12; }) * 100), eng: Math.round(avg(function (it) { return it.eng; }) * 100), sent: avg(function (it) { return it.sent; }) / 100 };
+  });
+  var WT = { cred: 50, rec: 30, eng: 20 };
+  var refreshers = [];
+
+  function contrib(names) {
+    var raw = names.map(function (n) { var s = SRC[n] || { cred: 50, rec: 50, eng: 50 }; return WT.cred * s.cred + WT.rec * s.rec + WT.eng * s.eng; });
+    var tot = raw.reduce(function (a, b) { return a + b; }, 0);
+    return names.map(function (n, i) { return { name: n, pct: tot ? raw[i] / tot * 100 : 100 / names.length }; });
+  }
+  function topOf(spec) {
+    return contrib(spec.sources.map(function (s) { return s.name; })).sort(function (a, b) { return b.pct - a.pct; })[0];
+  }
+  function fmtSent(v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2); }
+  function sourceText(spec) {
+    return 'Source: ' + spec.source.replace(/^Source:\s*Demo sample data \(fictional\)\.\s*/, '').replace(/\.$/, '') + ' (illustrative data)';
+  }
+
+  /* ---------- Helpers ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function h(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function nice(min, max, n) {
+    n = n || 5;
+    var span = (max - min) || 1, raw = span / (n - 1), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    var step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+    return { min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step: step };
+  }
+  function ticks(sc) {
+    var out = [], cnt = Math.round((sc.max - sc.min) / sc.step);
+    for (var i = 0; i <= cnt; i++) out.push(+(sc.min + i * sc.step).toFixed(6));
+    return out;
+  }
+  var ON = { 'var(--signal)': 'var(--on-signal)', 'var(--s2)': 'var(--on-s2)', 'var(--s3)': 'var(--on-s3)' };
+  function textOn(c) { return ON[c] || 'var(--ink)'; }
+  function label(parent, x, y, text, opts) {
+    opts = opts || {};
+    var t = mk('text', { x: x, y: y, 'font-size': opts.size || 14, fill: opts.fill || INK2, 'text-anchor': opts.anchor || 'start', 'font-weight': opts.weight || 400, 'font-family': opts.mono ? MONO : null }, parent);
+    t.textContent = text;
+    return t;
+  }
+  // Bar with the data-end rounded and the baseline end square.
+  function barPath(x, y, w, hgt, r, dir) {
+    r = Math.min(r, w / 2, hgt / 2);
+    if (dir === 'right') return 'M' + x + ',' + y + 'h' + (w - r) + 'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r + 'v' + (hgt - 2 * r) + 'a' + r + ',' + r + ' 0 0 1 ' + (-r) + ',' + r + 'h' + (-(w - r)) + 'z';
+    return 'M' + x + ',' + (y + hgt) + 'v' + (-(hgt - r)) + 'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + (-r) + 'h' + (w - 2 * r) + 'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r + 'v' + (hgt - r) + 'z';
+  }
+  function axisFmt(spec) { return spec.axisFmt || spec.fmt; }
+  // Leading bar carries the signal colour; the rest recede. Entity colours win when the spec sets them.
+  function barColor(spec, i) { return spec.colors ? spec.colors[i] : (i === 0 ? SIGNAL : S2); }
+  function flagMark(parent, x, y) {
+    mk('circle', { cx: x, cy: y, r: 9, fill: 'none', stroke: AMBER, 'stroke-width': 1.5 }, parent);
+    label(parent, x, y + 5, '?', { anchor: 'middle', fill: AMBER, weight: 700, mono: true });
+  }
+
+  /* ---------- Tooltip ---------- */
+  function makeTip(host) {
+    var el = h('div', { class: 'tip', hidden: '' });
+    host.appendChild(el);
+    return {
+      el: el,
+      hide: function () { el.hidden = true; },
+      fill: function (cx, head, rows, flagged, extra) {
+        el.innerHTML = '';
+        el.appendChild(h('div', { class: 'tip-h' }, head));
+        rows.forEach(function (r) {
+          var d = h('div', { class: 'r' });
+          if (r.color) { var sw = h('i'); sw.style.background = r.color; d.appendChild(sw); }
+          d.appendChild(h('span', null, r.name)); d.appendChild(h('span', { class: 'v' }, r.value));
+          el.appendChild(d);
+        });
+        if (extra) extra.forEach(function (l) { el.appendChild(h('div', { class: 'tip-s' }, l)); });
+        else if (!cx.noTop) { var t = cx.top(); el.appendChild(h('div', { class: 'tip-s' }, 'Top source: ' + t.name + ' · ' + Math.round(t.pct) + '%')); }
+        if (flagged) el.appendChild(h('div', { class: 'tip-f' }, '? Low confidence'));
+        el.appendChild(h('div', { class: 'tip-s' }, cx.ext && cx.ext.onSelect ? 'Click to inspect this week' : 'Click to open sources'));
+        el.hidden = false;
+      },
+      place: function (px, py, up) {
+        var hw = host.clientWidth, flip = px > hw / 2;
+        el.style.left = (flip ? px - 16 : px + 16) + 'px';
+        el.style.top = (up ? Math.max(py, el.offsetHeight + 4) : py) + 'px';
+        el.style.transform = 'translate(' + (flip ? '-100%' : '0') + ',' + (up ? '-100%' : '0') + ')';
+      }
+    };
+  }
+  // Hover, focus and click behaviour shared by bar-style charts.
+  function bindPoint(g, host, tip, cx, build, aria) {
+    g.setAttribute('class', 'pt'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', aria);
+    g.addEventListener('pointermove', function (e) {
+      var r = host.getBoundingClientRect(); build(); tip.place(e.clientX - r.left, e.clientY - r.top - 12, true);
+    });
+    g.addEventListener('pointerleave', function () { if (document.activeElement !== g) tip.hide(); });
+    g.addEventListener('focus', function () {
+      var r = host.getBoundingClientRect(), b = g.getBoundingClientRect(); build(); tip.place(b.left + b.width / 2 - r.left, b.top - r.top - 8, true);
+    });
+    g.addEventListener('blur', function () { tip.hide(); });
+    g.addEventListener('click', function () { cx.open(cx.top().name); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cx.open(cx.top().name); } });
+  }
+
+  /* ---------- Charts ---------- */
+  function drawLine(spec, host, cx) {
+    var meta = cx.meta, VW = 1100, H = 340, m = { l: 56, r: 176, t: 24, b: 36 };
+    var pw = VW - m.l - m.r, ph = H - m.t - m.b, n = spec.categories.length;
+    var all = [].concat.apply([], spec.series.map(function (s) { return s.values; }));
+    var sc = nice(Math.min.apply(null, all), Math.max.apply(null, all));
+    var X = function (i) { return m.l + pw * i / (n - 1); };
+    var Y = function (v) { return m.t + ph * (1 - (v - sc.min) / (sc.max - sc.min)); };
+    var svg = mk('svg', { viewBox: '0 0 ' + VW + ' ' + H, tabindex: 0, role: 'group', 'aria-roledescription': 'line chart', 'aria-label': spec.title + '. ' + spec.subtitle + '. Use left and right arrow keys to read values, Enter to open sources, or open the data table.' });
+
+    // Optional selected-point band (Example 1 lets you pick a week to inspect)
+    var ext = cx.ext || {}, band = null, bandStep = pw / (n - 1);
+    function placeBand(i) {
+      var x0 = Math.max(m.l, X(i) - bandStep / 2), x1 = Math.min(m.l + pw, X(i) + bandStep / 2);
+      band.setAttribute('x', x0); band.setAttribute('width', x1 - x0);
+    }
+    if (ext.selected) { band = mk('rect', { y: m.t, height: ph, fill: SIGNAL, 'fill-opacity': 0.1 }, svg); placeBand(ext.selected()); cx.api = { select: placeBand }; }
+
+    ticks(sc).forEach(function (v) {
+      var zero = v === 0 && sc.min < 0;
+      mk('line', { x1: m.l, x2: VW - m.r, y1: Y(v), y2: Y(v), stroke: zero ? S2 : GRID, 'stroke-width': 1 }, svg);
+      label(svg, m.l - 16, Y(v) + 5, axisFmt(spec)(v), { anchor: 'end', mono: true });
+    });
+    spec.categories.forEach(function (c, i) {
+      if (i === 0 || i === n - 1 || (n > 8 ? (i % 3 === 0 && n - 1 - i >= 2) : true)) label(svg, X(i), m.t + ph + 28, c, { anchor: 'middle', mono: true });
+    });
+
+    var sig = -1;
+    spec.series.forEach(function (s, i) { if (sig < 0 && s.color === SIGNAL) sig = i; });
+    function d(s) { return s.values.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(''); }
+    spec.series.forEach(function (s, i) {
+      if (i !== sig) mk('path', { d: d(s), fill: 'none', stroke: s.color, 'stroke-width': 1, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    });
+    if (sig >= 0) {
+      mk('path', { d: d(spec.series[sig]), fill: 'none', stroke: SIGNAL, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    }
+
+    // End-of-line direct labels, nudged apart so they never collide.
+    var ends = spec.series.map(function (s, i) { return { s: s, sig: i === sig, y: Y(s.values[n - 1]) }; }).sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 24) ends[i].y = ends[i - 1].y + 24;
+    ends.forEach(function (e) {
+      var t = label(svg, X(n - 1) + 24, e.y + 5, e.s.name + '  ', { fill: e.sig ? INK : INK2, weight: e.sig ? 500 : 400 });
+      var v = mk('tspan', { 'font-family': MONO, 'font-weight': 400 }, t); v.textContent = spec.fmt(e.s.values[n - 1]);
+    });
+
+    // Latest point: small static ring.
+    if (sig >= 0) {
+      mk('circle', { cx: X(n - 1), cy: Y(spec.series[sig].values[n - 1]), r: 4, fill: CARD, stroke: SIGNAL, 'stroke-width': 2 }, svg);
+    }
+    (meta.flags || []).forEach(function (f) { flagMark(svg, X(f.i), Y(spec.series[f.s].values[f.i])); });
+
+    // Hover / keyboard layer
+    var cross = mk('g', { visibility: 'hidden' }, svg);
+    var cl = mk('line', { y1: m.t, y2: m.t + ph, stroke: S2, 'stroke-width': 1 }, cross);
+    var dots = spec.series.map(function (s) { return mk('circle', { r: 3.5, fill: s.color, stroke: CARD, 'stroke-width': 1.5 }, cross); });
+    var tip = makeTip(host), cur = ext.selected ? ext.selected() : n - 1;
+    function flaggedAt(i) { return (meta.flags || []).some(function (f) { return f.i === i; }); }
+
+    function show(i, speak) {
+      cur = Math.max(0, Math.min(n - 1, i));
+      cross.setAttribute('visibility', 'visible');
+      cl.setAttribute('x1', X(cur)); cl.setAttribute('x2', X(cur));
+      spec.series.forEach(function (s, k) { dots[k].setAttribute('cx', X(cur)); dots[k].setAttribute('cy', Y(s.values[cur])); });
+      var date = spec.catLabel + ' ' + spec.categories[cur].replace(/^[A-Z]/, '');
+      tip.fill(cx, date, spec.series.map(function (s) { return { name: s.name, color: s.color, value: spec.fmt(s.values[cur]) }; }), flaggedAt(cur), ext.tipExtra ? ext.tipExtra(cur) : null);
+      var rect = svg.getBoundingClientRect();
+      tip.place(X(cur) / VW * rect.width, 8, false);
+      if (speak) cx.announce(date + ': ' + spec.series.map(function (s) { return s.name + ' ' + spec.fmt(s.values[cur]); }).join('. ') + '.');
+    }
+    function hide() { cross.setAttribute('visibility', 'hidden'); tip.hide(); }
+
+    svg.style.cursor = 'pointer';
+    svg.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * VW / r.width;
+      show(Math.round((x - m.l) / pw * (n - 1)), false);
+    });
+    svg.addEventListener('pointerleave', function () { if (document.activeElement !== svg) hide(); });
+    svg.addEventListener('focus', function () { show(cur, true); });
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('click', function (e) {
+      if (!ext.onSelect) { cx.open(cx.top().name); return; }
+      var r = svg.getBoundingClientRect();
+      show(Math.round(((e.clientX - r.left) * VW / r.width - m.l) / pw * (n - 1)), false); ext.onSelect(cur);
+    });
+    svg.addEventListener('keydown', function (e) {
+      var map = { ArrowLeft: cur - 1, ArrowRight: cur + 1, Home: 0, End: n - 1 };
+      if (e.key in map) { e.preventDefault(); show(map[e.key], true); if (ext.onSelect) ext.onSelect(cur); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (ext.onSelect) ext.onSelect(cur); else cx.open(cx.top().name); }
+      else if (e.key === 'Escape') hide();
+    });
+    host.insertBefore(svg, tip.el);
+  }
+
+  function drawHBar(spec, host, cx) {
+    var meta = cx.meta, VW = 1100, rowH = 44, barH = 20, m = { l: 200, r: 96, t: 8, b: 36 };
+    var vals = spec.series[0].values, n = vals.length;
+    var H = m.t + n * rowH + m.b, pw = VW - m.l - m.r;
+    var maxV = spec.max || nice(0, Math.max.apply(null, vals)).max;
+    var X = function (v) { return m.l + pw * v / maxV; };
+    var svg = mk('svg', { viewBox: '0 0 ' + VW + ' ' + H, role: 'group', 'aria-label': spec.title + '. ' + spec.subtitle + '. Values are listed in the data table.' });
+    var tip = makeTip(host);
+    var sc = nice(0, maxV, 4);
+    ticks({ min: 0, max: maxV, step: sc.step }).forEach(function (v) {
+      mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: GRID, 'stroke-width': 1 }, svg);
+      label(svg, X(v), H - m.b + 28, axisFmt(spec)(v), { anchor: 'middle', mono: true });
+    });
+    vals.forEach(function (v, i) {
+      var top = m.t + i * rowH, y = top + (rowH - barH) / 2, flagged = meta.flags.indexOf(i) >= 0;
+      var g = mk('g', {}, svg);
+      mk('rect', { x: 0, y: top, width: VW, height: rowH, fill: 'transparent' }, g);
+      label(g, m.l - 16, y + barH / 2 + 5, spec.categories[i], { anchor: 'end', fill: INK });
+      mk('path', { d: barPath(m.l, y, Math.max(X(v) - m.l, 1), barH, 2, 'right'), fill: barColor(spec, i) }, g);
+      var vt = label(g, X(v) + 12, y + barH / 2 + 5, spec.fmt(v), { fill: INK, weight: 500, mono: true });
+      if (flagged) flagMark(g, X(v) + 12 + spec.fmt(v).length * 8.5 + 18, y + barH / 2);
+      bindPoint(g, host, tip, cx, function () {
+        tip.fill(cx, spec.categories[i], [{ name: spec.series[0].name, color: barColor(spec, i), value: spec.fmt(v) }], flagged);
+      }, spec.categories[i] + ': ' + spec.fmt(v) + '. Open sources.');
+    });
+    mk('line', { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: S3, 'stroke-width': 1 }, svg);
+    host.insertBefore(svg, tip.el);
+  }
+
+  function drawVBar(spec, host, cx) {
+    var VW = 1100, H = 340, m = { l: 56, r: 24, t: 32, b: 44 };
+    var vals = spec.series[0].values, n = vals.length, pw = VW - m.l - m.r, ph = H - m.t - m.b;
+    var sc = nice(0, Math.max.apply(null, vals));
+    var Y = function (v) { return m.t + ph * (1 - v / sc.max); };
+    var svg = mk('svg', { viewBox: '0 0 ' + VW + ' ' + H, role: 'group', 'aria-label': spec.title + '. ' + spec.subtitle + '. Values are listed in the data table.' });
+    var tip = makeTip(host);
+    ticks(sc).forEach(function (v) {
+      mk('line', { x1: m.l, x2: VW - m.r, y1: Y(v), y2: Y(v), stroke: GRID, 'stroke-width': 1 }, svg);
+      label(svg, m.l - 16, Y(v) + 5, axisFmt(spec)(v), { anchor: 'end', mono: true });
+    });
+    var slot = pw / n, bw = Math.min(96, slot * 0.5);
+    vals.forEach(function (v, i) {
+      var cxp = m.l + slot * (i + 0.5), x = cxp - bw / 2, g = mk('g', {}, svg);
+      mk('rect', { x: m.l + slot * i, y: m.t, width: slot, height: ph, fill: 'transparent' }, g);
+      mk('path', { d: barPath(x, Y(v), bw, Y(0) - Y(v), 2, 'up'), fill: barColor(spec, i) }, g);
+      label(g, cxp, Y(v) - 12, spec.fmt(v), { anchor: 'middle', fill: INK, weight: 500, mono: true });
+      label(g, cxp, Y(0) + 28, spec.categories[i], { anchor: 'middle', fill: INK });
+      bindPoint(g, host, tip, cx, function () {
+        tip.fill(cx, spec.categories[i], [{ name: spec.series[0].name, color: barColor(spec, i), value: spec.fmt(v) }], false);
+      }, spec.categories[i] + ': ' + spec.fmt(v) + '. Open sources.');
+    });
+    host.insertBefore(svg, tip.el);
+  }
+
+  function drawStack(spec, host, cx) {
+    var meta = cx.meta, VW = 1100, rowH = 52, barH = 32, m = { l: 130, r: 56, t: 32, b: 36 };
+    var n = spec.categories.length, H = m.t + n * rowH + m.b, pw = VW - m.l - m.r;
+    var X = function (v) { return m.l + pw * v / 100; };
+    var svg = mk('svg', { viewBox: '0 0 ' + VW + ' ' + H, role: 'group', 'aria-label': spec.title + '. ' + spec.subtitle + '. Values are listed in the data table.' });
+    var tip = makeTip(host);
+    [0, 50, 100].forEach(function (v) {
+      mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: GRID, 'stroke-width': 1 }, svg);
+      label(svg, X(v), H - m.b + 28, v + '%', { anchor: 'middle', mono: true });
+    });
+    // Direct series labels above the first row
+    var acc0 = 0;
+    spec.series.forEach(function (s) {
+      var v = s.values[0];
+      label(svg, X(acc0 + v / 2), m.t - 12, s.name, { anchor: 'middle', fill: INK2 });
+      acc0 += v;
+    });
+    var defs = mk('defs', {}, svg);
+    spec.categories.forEach(function (c, i) {
+      var top = m.t + i * rowH, y = top + (rowH - barH) / 2, flagged = meta.flags.indexOf(i) >= 0;
+      var g = mk('g', {}, svg);
+      mk('rect', { x: 0, y: top, width: VW, height: rowH, fill: 'transparent' }, g);
+      label(g, m.l - 16, y + barH / 2 + 5, c, { anchor: 'end', fill: INK });
+      var cp = mk('clipPath', { id: cx.uid + '-clip' + i }, defs);
+      mk('rect', { x: m.l, y: y, width: pw, height: barH, rx: 2 }, cp);
+      var seg = mk('g', { 'clip-path': 'url(#' + cx.uid + '-clip' + i + ')' }, g), acc = 0;
+      spec.series.forEach(function (s, k) {
+        var v = s.values[i], x0 = X(acc), w = X(acc + v) - x0;
+        mk('rect', { x: x0 + (k ? 2 : 0), y: y, width: Math.max(w - (k ? 2 : 0), 0), height: barH, fill: s.color }, seg);
+        if (w > 56) label(seg, x0 + w / 2 + (k ? 1 : 0), y + barH / 2 + 5, v + '%', { anchor: 'middle', weight: 500, fill: textOn(s.color), mono: true });
+        acc += v;
+      });
+      if (flagged) flagMark(g, VW - m.r + 28, y + barH / 2);
+      bindPoint(g, host, tip, cx, function () {
+        tip.fill(cx, c, spec.series.map(function (s) { return { name: s.name, color: s.color, value: spec.fmt(s.values[i]) }; }), flagged);
+      }, c + ': ' + spec.series.map(function (s) { return s.name + ' ' + spec.fmt(s.values[i]); }).join(', ') + '. Open sources.');
+    });
+    host.insertBefore(svg, tip.el);
+  }
+
+  /* ---------- Data table + CSV (single source of truth for both) ---------- */
+  function tableData(spec) {
+    var u = spec.unit === 'index' || spec.unit === 'score' ? ' (' + spec.unit + ')' : spec.unit === '%' ? ' (%)' : '';
+    var head = [spec.catLabel].concat(spec.series.map(function (s) { return s.name + u; }));
+    var rows = spec.categories.map(function (c, i) { return [c].concat(spec.series.map(function (s) { return s.values[i]; })); });
+    (spec.extraCols || []).forEach(function (col) {
+      head.push(col.head);
+      rows.forEach(function (r, i) { r.push(col.values[i]); });
+    });
+    return { head: head, rows: rows };
+  }
+  function csvCell(v) {
+    var s = String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function buildCSV(spec) {
+    var t = tableData(spec), lines = [t.head].concat(t.rows).map(function (r) { return r.map(csvCell).join(','); });
+    lines.push('');
+    lines.push(csvCell('Demo with sample data. Not real statistics.'));
+    lines.push(csvCell(spec.source));
+    (spec.notes || []).forEach(function (n) { lines.push(csvCell(n)); });
+    return '﻿' + lines.join('\r\n') + '\r\n';
+  }
+  function downloadCSV(spec, qid) {
+    var blob = new Blob([buildCSV(spec)], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'demo-sample_' + qid + '_' + spec.id + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function buildTable(spec) {
+    var t = tableData(spec), tb = h('table'), cap = h('caption', null, 'Data for: ' + spec.title + ' (fictional sample data)');
+    tb.appendChild(cap);
+    var thead = h('thead'), tr = h('tr');
+    t.head.forEach(function (x) { tr.appendChild(h('th', { scope: 'col' }, x)); });
+    thead.appendChild(tr); tb.appendChild(thead);
+    var tbody = h('tbody');
+    t.rows.forEach(function (r) {
+      var row = h('tr');
+      r.forEach(function (c, i) { row.appendChild(i === 0 ? h('th', { scope: 'row' }, c) : h('td', null, String(c))); });
+      tbody.appendChild(row);
+    });
+    tb.appendChild(tbody);
+    return tb;
+  }
+
+  /* ---------- UI pieces ---------- */
+  function meter(level) {
+    var m = h('span', { class: level === 1 ? 'meter low' : 'meter', 'aria-hidden': 'true' });
+    for (var i = 1; i <= 3; i++) m.appendChild(h('i', i <= level ? { class: 'on' } : {}));
+    return m;
+  }
+
+  var live = document.getElementById('live');
+  function announce(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 30); }
+
+  function chartCard(spec, qid, idx, ext) {
+    ext = ext || {};
+    var uid = qid + '-' + idx, meta = UI[spec.id];
+    var card = h('article', { class: 'chart-card', 'aria-labelledby': uid + '-t' });
+    var head = h('div', { class: 'card-head' }), hl = h('div');
+    var title = h('h3', { id: uid + '-t' }, meta.finding), sub = h('p', { class: 'sub' }, spec.subtitle + ' · ' + meta.range);
+    hl.appendChild(title); hl.appendChild(sub);
+    head.appendChild(hl);
+    if (spec.confidence.level === 1) head.appendChild(h('span', { class: 'flag' }, 'Low confidence'));
+    card.appendChild(head);
+
+    var sb = h('button', { type: 'button', class: 'btn', 'aria-haspopup': 'dialog' });
+    var host = h('div', { class: 'chartwrap' });
+    var cx = { uid: uid, meta: meta, ext: ext, noTop: !!ext.noTop, announce: announce, top: function () { return topOf(spec); }, open: function (name) { openDrawer(spec, sb, name); } };
+    function draw() { ({ line: drawLine, hbar: drawHBar, vbar: drawVBar, stack: drawStack })[spec.type](spec, host, cx); }
+    draw();
+    card.appendChild(host);
+    card.appendChild(h('p', { class: 'source' }, sourceText(spec)));
+    if (ext.bottom) card.appendChild(ext.bottom);
+
+    var act = h('div', { class: 'actions' });
+    sb.appendChild(document.createTextNode('Sources'));
+    var cf = h('span', { class: spec.confidence.level === 1 ? 'conf low' : 'conf' }); cf.appendChild(document.createTextNode('Confidence: ' + spec.confidence.label + ' ')); cf.appendChild(meter(spec.confidence.level));
+    sb.appendChild(cf);
+    sb.addEventListener('click', function () { openDrawer(spec, sb); });
+    var db = h('button', { type: 'button', class: 'btn' }, 'Download CSV');
+    db.addEventListener('click', function () { downloadCSV(spec, qid); announce('CSV downloaded for ' + spec.title); });
+    function relabel() {
+      sb.setAttribute('aria-label', 'Sources and confidence for ' + meta.finding + '. Confidence ' + spec.confidence.label + ', ' + spec.confidence.level + ' of 3.');
+      db.setAttribute('aria-label', 'Download CSV for ' + meta.finding);
+    }
+    relabel();
+    var tbBtn = h('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': uid + '-dt' }, 'Show data table');
+    var dt = h('div', { class: 'datatable', id: uid + '-dt', hidden: '' }); dt.appendChild(buildTable(spec));
+    tbBtn.addEventListener('click', function () {
+      var open = dt.hidden; dt.hidden = !open;
+      tbBtn.setAttribute('aria-expanded', String(open)); tbBtn.textContent = open ? 'Hide data table' : 'Show data table';
+    });
+    act.appendChild(sb); act.appendChild(db); act.appendChild(tbBtn);
+    card.appendChild(act); card.appendChild(dt);
+
+    // Live charts (Example 1) call this after their numbers change.
+    card.cx = cx;
+    card.redraw = function () {
+      host.innerHTML = ''; draw();
+      dt.innerHTML = ''; dt.appendChild(buildTable(spec));
+      title.textContent = meta.finding; sub.textContent = spec.subtitle + ' · ' + meta.range;
+      relabel();
+    };
+    return card;
+  }
+
+  /* ---------- Source weighting (sliders + live chart) ---------- */
+  function weightsCard(q, live) {
+    var names = [];
+    q.charts.forEach(function (c) { c.sources.forEach(function (s) { if (names.indexOf(s.name) < 0) names.push(s.name); }); });
+    var card = h('article', { class: live ? 'chart-card weights solo' : 'chart-card weights', 'aria-labelledby': 'wt-t' });
+    var left = h('div'), right = h('div', { class: 'wrows' });
+    card.appendChild(left); if (!live) card.appendChild(right);
+    left.appendChild(h('p', { class: 'tag12' }, 'Source weighting'));
+    var title = h('h3', { id: 'wt-t' }); left.appendChild(title);
+    left.appendChild(h('p', { class: 'sub' }, live ? 'Drag to re-weight. Every item gets a weight from these three sliders, and the trend and breakdown below recalculate.' : '% weight contribution · ' + names.length + ' sources in this analysis'));
+
+    var sl = h('div', { class: 'wsliders' }), vals = {};
+    [['cred', 'Credibility'], ['rec', 'Recency'], ['eng', 'Engagement']].forEach(function (p) {
+      var lab = h('label', { class: 'wslide' }), top = h('span', { class: 'top' });
+      var val = h('span', { class: 'wv' }, String(WT[p[0]])); vals[p[0]] = val;
+      top.appendChild(h('span', null, p[1])); top.appendChild(val); lab.appendChild(top);
+      var inp = h('input', { type: 'range', min: '0', max: '100', step: '1', value: String(WT[p[0]]) });
+      inp.addEventListener('input', function () { WT[p[0]] = +inp.value; refreshAll(); });
+      lab.appendChild(inp); sl.appendChild(lab);
+    });
+    left.appendChild(sl);
+    var zeroNote = h('p', { class: 'wnote', hidden: '' }, 'All weights are 0, so every item counts equally (plain average).');
+    if (live) left.appendChild(zeroNote);
+
+    var rows = live ? [] : names.map(function (nm) {
+      var r = h('div', { class: 'wrow' }), tr = h('div', { class: 'wtrack' }), bar = h('i', { class: 'wbar' }), pc = h('span', { class: 'pc' });
+      r.appendChild(h('span', { class: 'nm' }, nm)); tr.appendChild(bar); r.appendChild(tr); r.appendChild(pc);
+      right.appendChild(r);
+      return { name: nm, bar: bar, pc: pc };
+    });
+    card.appendChild(h('p', { class: 'source' }, live ? 'Source: Weighting model (illustrative data)' : 'Source: Weighting model (illustrative data)'));
+
+    refreshers.push(function () {
+      var tot = WT.cred + WT.rec + WT.eng;
+      Object.keys(vals).forEach(function (k) { vals[k].textContent = live && tot ? WT[k] + ' · ' + Math.round(WT[k] / tot * 100) + '%' : String(WT[k]); });
+      if (live) { title.textContent = 'Set what counts most in the trend'; zeroNote.hidden = tot !== 0; return; }
+      var c = contrib(names), best = 0;
+      c.forEach(function (x, i) { if (x.pct > c[best].pct) best = i; });
+      title.textContent = c[best].name + ' carries the most weight';
+      c.forEach(function (x, i) {
+        rows[i].bar.style.width = x.pct.toFixed(1) + '%';
+        rows[i].bar.className = i === best ? 'wbar top' : 'wbar';
+        rows[i].pc.textContent = Math.round(x.pct) + '%';
+      });
+    });
+    refreshers[refreshers.length - 1]();
+    return card;
+  }
+  function refreshAll() {
+    refreshers.forEach(function (f) { f(); });
+    if (!drawer.hidden && dr) renderDrawer();
+  }
+
+  /* ---------- Example 1: live weighted trend ---------- */
+  function rebrandHeadline(tr) {
+    var p = tr.points, last = p[11], d = last.weighted - p[7].weighted;
+    var dir = d > 3 ? 'rising' : d < -3 ? 'falling' : 'flat';
+    var verdict = dir === 'rising' ? 'the right direction ahead of the rebrand' : dir === 'falling' ? 'the wrong direction ahead of the rebrand' : 'neither helping nor hurting ahead of the rebrand';
+    var tail = last.lowCount ? 'but ' + last.lowCount + ' of ' + last.n + ' items in the latest window ' + (last.lowCount === 1 ? 'is' : 'are') + ' low confidence.' : 'and none of the ' + last.n + ' items in the latest window are low confidence.';
+    return 'Sentiment about Client X is ' + sgn(last.weighted, 0) + ' and ' + dir + ' (' + sgn(d, 0) + ' points over four weeks), which is ' + verdict + ', ' + tail;
+  }
+  function weightsNote() {
+    var t = WT.cred + WT.rec + WT.eng;
+    if (!t) return 'Weights: all 0, so every item counts equally (plain average).';
+    function pc(v) { return Math.round(v / t * 100) + '%'; }
+    return 'Weights (effective shares): credibility ' + pc(WT.cred) + ', recency ' + pc(WT.rec) + ', engagement ' + pc(WT.eng) + '.';
+  }
+
+  function buildRebrand(q, setHeadline) {
+    var spec1 = q.charts[0], spec2 = q.charts[1], m1 = UI[spec1.id], m2 = UI[spec2.id];
+    var st = { sel: 11, tr: null }, detail = h('div', { class: 'detail' }), timer = null, card1, card2;
+
+    function prepare() {
+      st.tr = computeTrend(WT, ITEMS);
+      var pts = st.tr.points, p = pts[st.sel], note = weightsNote();
+      spec1.series[0].values = pts.map(function (x) { return round1(x.weighted); });
+      spec1.series[1].values = pts.map(function (x) { return round1(x.unweighted); });
+      spec1.extraCols = [
+        { head: 'Items in window', values: pts.map(function (x) { return x.n; }) },
+        { head: 'Weight from low-confidence items (%)', values: pts.map(function (x) { return Math.round(x.lowShare * 100); }) },
+        { head: 'Low-confidence point', values: pts.map(function (x) { return x.flagged ? 'Yes' : 'No'; }) }
+      ];
+      spec1.notes = [note];
+      var by = {};
+      p.rows.forEach(function (r) { by[r.it.src.name] = (by[r.it.src.name] || 0) + r.share; });
+      var names = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
+      spec2.categories = names;
+      spec2.series[0].values = names.map(function (n) { return round1(by[n] * 100); });
+      spec2.extraCols = [{ head: 'Source credibility', values: names.map(function (n) { return SRC[n].cred / 100; }) }];
+      spec2.notes = [note + ' Selected point: Week ' + p.week + '.'];
+      var d = pts[11].weighted - pts[7].weighted;
+      m1.finding = 'Weighted sentiment about Client X is ' + (d > 3 ? 'rising' : d < -3 ? 'falling' : 'flat');
+      m1.flags = [];
+      pts.forEach(function (x, i) { if (x.flagged) m1.flags.push({ s: 0, i: i }); });
+      m2.finding = names[0] + ' carries ' + Math.round(by[names[0]] * 100) + '% of the Week ' + p.week + ' value';
+      m2.range = 'Week ' + p.week + ' window';
+      m2.flags = [];
+      names.forEach(function (n, i) { if (SRC[n].cred < 40) m2.flags.push(i); });
+    }
+
+    function tipExtra(i) {
+      var p = st.tr.points[i];
+      var top = p.rows.slice().sort(function (a, b) { return Math.abs(b.contrib) - Math.abs(a.contrib); }).slice(0, 2);
+      return [p.n + ' items · ' + Math.round(p.lowShare * 100) + '% of weight low confidence'].concat(top.map(function (r) { return 'Top: ' + r.it.src.name + ' (' + r.it.id + ') ' + sgn(r.contrib, 1); }));
+    }
+
+    function renderDetail() {
+      var p = st.tr.points[st.sel], from = Math.max(1, p.week - 3);
+      detail.innerHTML = '';
+      detail.appendChild(h('p', { class: 'tag12' }, 'Selected point'));
+      detail.appendChild(h('h4', { class: 'dtitle' }, 'What makes up the Week ' + p.week + ' value'));
+      var why = p.flagged ? ' This point is flagged ? because ' + (p.n < 6 ? 'it has fewer than 6 items.' : '30% or more of its weight is low confidence.') : '';
+      detail.appendChild(h('p', { class: 'dsum' }, 'Weighted ' + sgn(p.weighted, 1) + ' against unweighted ' + sgn(p.unweighted, 1) + ', from ' + p.n + ' items in Weeks ' + from + '–' + p.week + '. ' + p.lowCount + ' of them are low confidence (' + Math.round(p.lowShare * 100) + '% of the weight).' + why + ' Select another week: click the chart, or focus it and use the arrow keys.'));
+      var wrap = h('div', { class: 'dwrap', tabindex: '0', role: 'region', 'aria-label': 'Item contributions for Week ' + p.week + ' (scrollable)' });
+      var tb = h('table');
+      tb.appendChild(h('caption', { class: 'sr-only' }, 'Contribution of each item to the Week ' + p.week + ' value, largest first (fictional sample data)'));
+      var thead = h('thead'), tr = h('tr');
+      [['Wk', 'l'], ['Source', 'l'], ['Item', 'l'], ['Sentiment', ''], ['Weight', ''], ['Contribution', ''], ['Confidence', 'l']].forEach(function (c) { tr.appendChild(h('th', { scope: 'col', class: c[1] }, c[0])); });
+      thead.appendChild(tr); tb.appendChild(thead);
+      var tbody = h('tbody'), total = 0;
+      p.rows.slice().sort(function (a, b) { return Math.abs(b.contrib) - Math.abs(a.contrib); }).forEach(function (r) {
+        var it = r.it, row = h('tr', it.lowConf ? { class: 'lowrow' } : {});
+        total += r.contrib;
+        row.appendChild(h('td', { class: 'l' }, String(it.week)));
+        row.appendChild(h('td', { class: 'l' }, it.src.name));
+        row.appendChild(h('td', { class: 'l' }, it.id + ' · ' + it.title));
+        row.appendChild(h('td', null, sgn(it.sent, 0)));
+        row.appendChild(h('td', null, (r.share * 100).toFixed(1) + '%'));
+        row.appendChild(h('td', null, sgn(r.contrib, 1)));
+        var cc = h('td', { class: 'l' });
+        if (it.lowConf) { cc.appendChild(h('span', { class: 'lc' }, '? Low confidence')); cc.appendChild(h('span', { class: 'rs' }, it.reason)); }
+        else cc.appendChild(document.createTextNode('Normal'));
+        row.appendChild(cc);
+        tbody.appendChild(row);
+      });
+      tb.appendChild(tbody);
+      var tf = h('tfoot'), fr = h('tr');
+      fr.appendChild(h('th', { scope: 'row', class: 'l', colspan: '5' }, 'Total (the weighted value for this week)'));
+      fr.appendChild(h('td', null, sgn(total, 1))); fr.appendChild(h('td'));
+      tf.appendChild(fr); tb.appendChild(tf);
+      wrap.appendChild(tb); detail.appendChild(wrap);
+    }
+
+    function select(i) {
+      if (i === st.sel) return;
+      st.sel = i;
+      if (card1.cx.api) card1.cx.api.select(i);
+      prepare(); card2.redraw(); renderDetail();
+    }
+    function refresh() {
+      prepare(); card1.redraw(); card2.redraw(); renderDetail();
+      var t = rebrandHeadline(st.tr); setHeadline(t);
+      clearTimeout(timer); timer = setTimeout(function () { announce(t); }, 800);
+    }
+
+    prepare();
+    card1 = chartCard(spec1, q.id, 0, { selected: function () { return st.sel; }, onSelect: select, tipExtra: tipExtra, noTop: true, bottom: detail });
+    card2 = chartCard(spec2, q.id, 1, { noTop: true });
+    renderDetail();
+    setHeadline(rebrandHeadline(st.tr));
+    refreshers.push(refresh);
+    return [card1, card2];
+  }
+
+  /* ---------- Sources drawer ---------- */
+  var drawer = document.getElementById('drawer'), backdrop = document.getElementById('backdrop'), drBody = document.getElementById('drBody'), drClose = document.getElementById('drClose');
+  var lastTrigger = null, dr = null;
+  function renderDrawer() {
+    var spec = dr.spec, meta = UI[spec.id], top = drBody.scrollTop;
+    document.getElementById('drChart').textContent = meta.finding;
+    drBody.innerHTML = '';
+    drBody.appendChild(h('h3', null, 'Confidence'));
+    var cb = h('div', { class: 'confbox' }), lv = h('div', { class: spec.confidence.level === 1 ? 'lvl low' : 'lvl' });
+    lv.appendChild(meter(spec.confidence.level)); lv.appendChild(h('span', null, spec.confidence.label + ' (' + spec.confidence.level + ' of 3)'));
+    cb.appendChild(lv); cb.appendChild(h('p', null, spec.confidence.summary));
+    var ul = h('ul'); spec.confidence.factors.forEach(function (f) { ul.appendChild(h('li', null, f)); }); cb.appendChild(ul);
+    drBody.appendChild(cb);
+    drBody.appendChild(h('h3', null, 'Sources (' + spec.sources.length + ')'));
+    var c = contrib(spec.sources.map(function (s) { return s.name; }));
+    spec.sources.map(function (s, i) { return { s: s, pct: c[i].pct }; }).sort(function (a, b) { return b.pct - a.pct; }).forEach(function (o) {
+      var s = o.s, meta2 = SRC[s.name] || { sent: 0 };
+      var d = h('div', { class: s.name === dr.hl ? 'src hl' : 'src' }), st = h('div', { class: 'st' });
+      st.appendChild(h('b', null, s.name)); d.appendChild(st);
+      d.appendChild(h('span', { class: 'k' }, s.kind));
+      var m = h('div', { class: 'm' }), a = h('span'), b = h('span');
+      a.appendChild(h('em', null, 'Sentiment')); a.appendChild(document.createTextNode(fmtSent(meta2.sent)));
+      b.appendChild(h('em', null, 'Weight')); b.appendChild(document.createTextNode(Math.round(o.pct) + '%'));
+      m.appendChild(a); m.appendChild(b); d.appendChild(m);
+      var wb = h('div', { class: 'wb' }), bi = h('i'); bi.style.width = o.pct.toFixed(1) + '%'; wb.appendChild(bi); d.appendChild(wb);
+      d.appendChild(h('p', null, s.detail));
+      drBody.appendChild(d);
+    });
+    drBody.appendChild(h('h3', null, 'How it is calculated')); drBody.appendChild(h('p', null, spec.method));
+    drBody.appendChild(h('h3', null, 'Limitations')); drBody.appendChild(h('p', null, spec.caveat));
+    drBody.appendChild(h('p', { class: 'fine' }, 'Demo with sample data. Not real statistics. These sources do not exist.'));
+    drBody.scrollTop = top;
+  }
+  function openDrawer(spec, trigger, highlight) {
+    lastTrigger = trigger; dr = { spec: spec, hl: highlight || null };
+    drBody.scrollTop = 0;
+    renderDrawer();
+    backdrop.hidden = false; drawer.hidden = false;
+    drClose.focus();
+  }
+  function closeDrawer() {
+    if (drawer.hidden) return;
+    drawer.hidden = true; backdrop.hidden = true;
+    if (lastTrigger) lastTrigger.focus();
+  }
+  drClose.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (drawer.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); return; }
+    if (e.key === 'Tab') {   // keep focus inside the modal panel
+      var f = drawer.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (!drawer.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- Query flow ---------- */
+  var results = document.getElementById('results'), input = document.getElementById('q'), token = 0;
+  var exList = document.getElementById('exList');
+
+  QUERIES.forEach(function (q, i) {
+    var li = h('li', { class: 'rise' }), b = h('button', { type: 'button', class: 'ex', 'data-q': q.id, 'aria-pressed': 'false' });
+    li.style.setProperty('--i', String(i));
+    b.appendChild(h('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)));
+    b.appendChild(h('span', null, q.question));
+    b.setAttribute('aria-label', 'Example ' + (i + 1) + ': ' + q.question);
+    b.addEventListener('click', function () { input.value = q.question; run(q.question, q.id); });
+    li.appendChild(b); exList.appendChild(li);
+  });
+  function markExample(id) {
+    [].forEach.call(exList.querySelectorAll('.ex'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-q') === id)); });
+  }
+
+  function match(text) {
+    var t = text.toLowerCase(), best = null, bestScore = 0;
+    QUERIES.forEach(function (q) {
+      var s = 0; q.keywords.forEach(function (k) { if (t.indexOf(k) !== -1) s++; });
+      if (t.trim() === q.question.toLowerCase()) s += 100;
+      if (s > bestScore) { bestScore = s; best = q; }
+    });
+    return best;
+  }
+
+  function run(text, forcedId) {
+    text = text.trim();
+    if (!text) { input.focus(); announce('Type a question first.'); return; }
+    var my = ++token;
+    results.innerHTML = '';
+    refreshers = [];
+    var sk = h('div', { class: 'skel', 'aria-busy': 'true' });
+    sk.appendChild(h('p', { class: 'sr-only' }, 'Analyzing sample data'));
+    ['k1', 'k2', 'k3', 'k4', 'k5'].forEach(function (k) { sk.appendChild(h('i', { class: k, 'aria-hidden': 'true' })); });
+    results.appendChild(sk);
+    announce('Analyzing sample data');
+    var q = forcedId ? QUERIES.filter(function (x) { return x.id === forcedId; })[0] : match(text);
+    markExample(q ? q.id : null);
+    setTimeout(function () {
+      if (my !== token) return;
+      results.innerHTML = '';
+      if (!q) {
+        var nm = h('div', { class: 'nomatch' });
+        var ic = mk('svg', { width: 48, height: 48, viewBox: '0 0 48 48', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'aria-hidden': 'true' });
+        mk('circle', { cx: 21, cy: 21, r: 13 }, ic); mk('path', { d: 'M31 31l11 11' }, ic);
+        nm.appendChild(ic);
+        nm.appendChild(h('h2', null, 'No sample data for that question'));
+        nm.appendChild(h('p', null, 'This prototype only holds fictional data for the three example questions. A real version would query live sources. Try one of the examples above.'));
+        var nb = h('button', { type: 'button', class: 'btn' }, 'Run example 1');
+        nb.addEventListener('click', function () { input.value = QUERIES[0].question; run(QUERIES[0].question, QUERIES[0].id); });
+        nm.appendChild(nb);
+        results.appendChild(nm); results.focus();
+        announce('No sample data for that question. Try one of the three examples.');
+        return;
+      }
+      results.appendChild(h('p', { class: 'tag12 echo' }, 'Finding'));
+      var hl = h('h2', { class: 'headline', tabindex: '-1' }, q.headline(q.charts));
+      results.appendChild(hl);
+      results.appendChild(weightsCard(q, !!q.build));
+      (q.build ? q.build(q, function (t) { hl.textContent = t; }) : q.charts.map(function (c, i) { return chartCard(c, q.id, i); })).forEach(function (c) { results.appendChild(c); });
+      [].forEach.call(results.children, function (el, i) { el.classList.add('rise'); el.style.setProperty('--i', String(Math.min(i, 5))); });
+      hl.focus({ preventScroll: true });
+      results.scrollIntoView({ block: 'start' });
+      announce('Analysis ready: ' + q.headline(q.charts));
+    }, 500);
+  }
+
+  document.getElementById('askForm').addEventListener('submit', function (e) { e.preventDefault(); run(input.value); });
+  document.getElementById('emptyRun').addEventListener('click', function () { input.value = QUERIES[0].question; run(QUERIES[0].question, QUERIES[0].id); });
+
+  /* ---------- Hero visual: static illustrative chart (not tied to any query) ---------- */
+  (function () {
+    var host = document.getElementById('heroViz'), VW = 480, H = 300, m = { l: 40, r: 88, t: 16, b: 32 };
+    var pw = VW - m.l - m.r, ph = H - m.t - m.b;
+    var lines = [
+      { name: 'Platform A', color: SIGNAL, w: 2, v: [100, 103, 107, 112, 118, 121, 127, 133, 138, 142, 146, 152] },
+      { name: 'Platform B', color: S2, w: 1, v: [100, 101, 99, 100, 102, 101, 103, 102, 104, 103, 105, 104] },
+      { name: 'Platform C', color: S3, w: 1, v: [100, 98, 95, 93, 90, 91, 88, 86, 87, 84, 83, 81] }
+    ];
+    var n = 12, X = function (i) { return m.l + pw * i / (n - 1); }, Y = function (v) { return m.t + ph * (1 - (v - 80) / 80); };
+    var svg = mk('svg', { viewBox: '0 0 ' + VW + ' ' + H, role: 'img', 'aria-label': 'Illustrative line chart: Platform A rises, Platform B is flat, Platform C falls.' });
+    [80, 100, 120, 140, 160].forEach(function (v) {
+      mk('line', { x1: m.l, x2: VW - m.r, y1: Y(v), y2: Y(v), stroke: GRID, 'stroke-width': 1 }, svg);
+      label(svg, m.l - 8, Y(v) + 5, String(v), { anchor: 'end', mono: true });
+    });
+    [0, 11].forEach(function (i) { label(svg, X(i), H - 8, 'M' + (i + 1), { anchor: 'middle', mono: true }); });
+    lines.forEach(function (l) {
+      mk('path', { d: l.v.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(''), fill: 'none', stroke: l.color, 'stroke-width': l.w, 'stroke-linejoin': 'round' }, svg);
+    });
+    var ends = lines.map(function (l) { return { l: l, y: Y(l.v[n - 1]) }; }).sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 20) ends[i].y = ends[i - 1].y + 20;
+    ends.forEach(function (e) { label(svg, X(n - 1) + 12, e.y + 5, e.l.name, { fill: e.l.w === 2 ? INK : INK2, weight: e.l.w === 2 ? 600 : 400 }); });
+    mk('circle', { cx: X(n - 1), cy: Y(lines[0].v[n - 1]), r: 4, fill: CARD, stroke: SIGNAL, 'stroke-width': 2 }, svg);
+    host.appendChild(svg);
+  })();
+
+  /* ---------- Cost estimator (placeholder assumptions only, no vendor prices) ---------- */
+  var COST_FIELDS = [
+    { id: 'articles', label: 'Articles fetched per run', def: 100, step: 10, hint: 'Assumption, not a real price' },
+    { id: 'ai', label: 'AI cost per item scored ($ per item)', def: 0.02, step: 0.01, hint: 'Assumption, not a real price' },
+    { id: 'src', label: 'Source access cost per item ($ per item)', def: 0.05, step: 0.01, hint: 'Assumption, not a real price' },
+    { id: 'mins', label: 'Strategist minutes per run', def: 20, step: 5, hint: 'Assumption, not a real price' },
+    { id: 'rate', label: 'Strategist hourly rate ($ per hour)', def: 50, step: 5, hint: 'Assumption, not a real price' },
+    { id: 'runs', label: 'Analyses per month', def: 40, step: 1, hint: 'Assumption, not a real volume' }
+  ];
+  (function () {
+    var box = document.getElementById('costFields'), els = {}, errs = {}, liveTimer = null;
+    var PARTS = [{ key: 'src', name: 'Sources', color: S3 }, { key: 'ai', name: 'AI scoring', color: S2 }, { key: 'time', name: 'Strategist time', color: SIGNAL }];
+    function money(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function num(n) { return n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+
+    COST_FIELDS.forEach(function (f) {
+      var wrap = h('div'), lab = h('label', { class: 'fld', 'for': 'cost-' + f.id });
+      lab.appendChild(document.createTextNode(f.label));
+      lab.appendChild(h('span', { class: 'hint', id: 'cost-' + f.id + '-h' }, f.hint));
+      var inp = h('input', { id: 'cost-' + f.id, type: 'number', min: '0', step: String(f.step), value: String(f.def), inputmode: 'decimal', 'aria-describedby': 'cost-' + f.id + '-h cost-' + f.id + '-e', 'aria-invalid': 'false' });
+      lab.appendChild(inp); wrap.appendChild(lab);
+      var err = h('span', { class: 'err', id: 'cost-' + f.id + '-e', hidden: '' }, 'Enter a number from 0 to 1,000,000'); wrap.appendChild(err);
+      inp.addEventListener('input', render);
+      els[f.id] = inp; errs[f.id] = err; box.appendChild(wrap);
+    });
+
+    function read() {
+      var v = {}, ok = true;
+      COST_FIELDS.forEach(function (f) {
+        var n = els[f.id].valueAsNumber, bad = !(n >= 0 && n <= 1e6);
+        errs[f.id].hidden = !bad; els[f.id].setAttribute('aria-invalid', bad ? 'true' : 'false');
+        v[f.id] = n; if (bad) ok = false;
+      });
+      return ok ? v : null;
+    }
+    function render() {
+      var v = read(), rows = document.getElementById('cRows'), bar = document.getElementById('cBar');
+      rows.innerHTML = ''; bar.innerHTML = '';
+      if (!v) {
+        ['cTotal', 'cInline', 'cMonth'].forEach(function (id) { document.getElementById(id).textContent = 'n/a'; });
+        document.getElementById('cMonthLabel').textContent = 'Monthly total';
+        bar.setAttribute('aria-label', 'Cost split unavailable');
+        announceCost('Fix the highlighted inputs to see an estimate.');
+        return;
+      }
+      var cost = { src: v.articles * v.src, ai: v.articles * v.ai, time: v.mins / 60 * v.rate };
+      var total = cost.src + cost.ai + cost.time, month = total * v.runs;
+      var calc = { src: num(v.articles) + ' × ' + money(v.src), ai: num(v.articles) + ' × ' + money(v.ai), time: num(v.mins) + ' min × ' + money(v.rate) + '/h' };
+      var split = [];
+      PARTS.forEach(function (p) {
+        var pct = total > 0 ? cost[p.key] / total * 100 : 0, i = h('i');
+        i.style.width = pct + '%'; i.style.background = p.color; bar.appendChild(i);
+        var tr = h('tr'), th = h('th', { scope: 'row', class: 'l' }), sw = h('span', { class: 'sw' });
+        sw.style.background = p.color; sw.setAttribute('aria-hidden', 'true');
+        th.appendChild(sw); th.appendChild(document.createTextNode(p.name)); tr.appendChild(th);
+        tr.appendChild(h('td', { class: 'l f' }, calc[p.key])); tr.appendChild(h('td', null, money(cost[p.key]))); tr.appendChild(h('td', null, Math.round(pct) + '%'));
+        rows.appendChild(tr); split.push(p.name + ' ' + Math.round(pct) + '%');
+      });
+      var ft = h('tr'); ft.appendChild(h('th', { scope: 'row', class: 'l', colspan: '2' }, 'Total per analysis')); ft.appendChild(h('td', null, money(total))); ft.appendChild(h('td', null, total > 0 ? '100%' : '0%'));
+      rows.appendChild(ft);
+      bar.setAttribute('aria-label', 'Cost split: ' + split.join(', '));
+      document.getElementById('cTotal').textContent = money(total);
+      document.getElementById('cInline').textContent = money(total);
+      document.getElementById('cMonthLabel').textContent = 'Monthly total for ' + num(v.runs) + (v.runs === 1 ? ' analysis' : ' analyses');
+      document.getElementById('cMonth').textContent = money(month);
+      announceCost('Estimated cost per analysis ' + money(total) + '. Monthly total for ' + num(v.runs) + ' analyses ' + money(month) + '.');
+    }
+    function announceCost(msg) {
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(function () { document.getElementById('cLive').textContent = msg; }, 600);
+    }
+    document.getElementById('costReset').addEventListener('click', function () {
+      COST_FIELDS.forEach(function (f) { els[f.id].value = String(f.def); });
+      render();
+    });
+    render();
+  })();
+
+  /* Keep the side panel below the banner even if the banner wraps */
+  function syncBanner() { document.documentElement.style.setProperty('--banner-h', document.getElementById('banner').offsetHeight + 'px'); }
+  syncBanner(); window.addEventListener('resize', syncBanner);
+
+  window.__trenddesk = { buildCSV: buildCSV, QUERIES: QUERIES, computeTrend: computeTrend, ITEMS: ITEMS, WT: WT };   // test hook for the CSV check
+})();
+</script>
+</body>
+</html>
