@@ -1755,7 +1755,7 @@
   function syncBanner() { document.documentElement.style.setProperty('--banner-h', document.getElementById('banner').offsetHeight + 'px'); }
   syncBanner(); window.addEventListener('resize', syncBanner);
 
-  window.__solaris = { buildCSV: buildCSV, QUERIES: QUERIES, computeTrend: computeTrend, computeGuide: computeGuide, loadScenario: loadScenario, SCENARIOS: SCENARIOS, get ITEMS() { return ITEMS; }, WT: WT, CFG: CFG };   // test hook for the CSV check
+  window.__solaris = { runExample: function (id) { var q = QUERIES.filter(function (x) { return x.id === id; })[0]; if (q) { input.value = q.question; run(q.question, q.id); } }, buildCSV: buildCSV, QUERIES: QUERIES, computeTrend: computeTrend, computeGuide: computeGuide, loadScenario: loadScenario, SCENARIOS: SCENARIOS, get ITEMS() { return ITEMS; }, WT: WT, CFG: CFG };   // test hook for the CSV check
 })();
 </script>
 <!-- ===================== ENVISION DEMO MODE (preloaded, no network) ===================== -->
@@ -1763,6 +1763,7 @@
 #sx,#sx *{box-sizing:border-box}#sx table,#sx td,#sx th{font-family:inherit !important}
 .sx-open{position:fixed;right:20px;bottom:20px;z-index:60;font:700 18px var(--sans);background:#151515;color:#fff;border:0;padding:16px 26px;cursor:pointer}
 #sx{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:290px 1fr;background:#F3F0EA;color:#151515;font:18px/1.45 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
+#sx{top:var(--banner-h)}
 #sx[hidden]{display:none}
 .sx-side{background:#141414;color:#D9D4CB;display:flex;flex-direction:column;padding:22px 14px}
 .sx-brand{display:flex;align-items:center;gap:12px;padding:4px 12px 20px}
@@ -1793,7 +1794,7 @@
 .sx-ph h1{font-size:38px;line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
 .sx-ph p{margin:6px 0 0;color:#6B665E;font-size:18px}
 .sx-g{display:grid;gap:18px}
-.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c12{grid-template-columns:1.25fr 1fr}.c21{grid-template-columns:2fr 1fr}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c12{grid-template-columns:1.25fr 1fr}.c21{grid-template-columns:2fr 1fr}
 .sx-card{background:#fff;border:1px solid #E2DCD0;border-radius:12px;padding:20px 22px}
 .sx-card h3{margin:0 0 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#6B665E;font-weight:700;display:flex;align-items:center;gap:10px;justify-content:space-between}
 .sx-card h2{margin:0 0 10px;font-size:24px;letter-spacing:-.02em}
@@ -1901,7 +1902,8 @@
       '<tr><td>Bentley-Gallup, 2026 · 3,270 US adults</td><td>62% find AI-created people in ads unacceptable, even when disclosed. Both concepts are AI mockups.</td><td>' + RE + '</td></tr>' +
       '<tr><td>IAB and Sonata Insights, Jan 2026 · 104 execs, 505 consumers aged 16 to 43</td><td>Executives overestimate young consumers\' approval of AI ads (82% vs 45%)</td><td>' + RE + '</td></tr>' +
       '<tr><td>Review Site 1, Forum 1, Platform A and B feeds</td><td>Student themes, needs, competitors</td><td>' + IL + '</td></tr>' +
-      '<tr><td>Brandwatch, Google Trends</td><td>Live listening and search trends</td><td>' + PL + '</td></tr></table></div>' + next('ca', 'Analyze the creative'); },
+      '<tr><td>Brandwatch, Google Trends</td><td>Live listening and search trends</td><td>' + PL + '</td></tr></table></div>' +
+      '<div class="sx-card" style="margin-top:18px"><h3>Market sentiment trend ' + IL + '</h3><p style="margin:0 0 14px;font-size:19px">See how the market is talking about Northstar Coffee ahead of the rebrand. Set the weights yourself and open the items behind every point.</p><button class="sx-btn big" data-classic="q1">Open the live weighted trend →</button></div>' + next('ca', 'Analyze the creative'); },
 
     ca: function () {
       function asset(img, name, sub, al, s, w) { return '<div class="sx-card"><h3>' + name + ' <span class="bd im">Uploaded</span></h3><div class="sx-asset"><img src="' + img + '"><div style="flex:1"><p style="margin:0 0 10px;font-size:20px;font-weight:700">' + sub + '</p>' +
@@ -1978,6 +1980,7 @@
   }
   sx.addEventListener('click', function (e) {
     var t = e.target.closest('[data-go]'); if (t) { go(t.dataset.go); return; }
+    t = e.target.closest('[data-classic]'); if (t) { document.getElementById('sxExit').click(); window.__solaris.runExample(t.dataset.classic); return; }
     t = e.target.closest('[data-toast]'); if (t) { toast(t.dataset.toast); return; }
     if (e.target.id === 'sxLaunch') { launched = true; go('at'); return; }
     if (e.target.id === 'sxCopy') { toast('Link copied'); return; }
